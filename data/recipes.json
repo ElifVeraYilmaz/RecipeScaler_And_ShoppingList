@@ -60,5 +60,69 @@
       "Tereyağı ve çikolatayı erit, şeker ve unu ekleyip karıştır.",
       "180 derecede pişir."
     ]
+  },
+  {
+    "id": "baked_pasta",
+    "name": "Fırın Makarna",
+    "name_en": "Baked Pasta",
+    "servings": 4,
+    "ingredients": [
+      {"name": "Makarna", "amount": 500, "unit": "g"},
+      {"name": "Süt", "amount": 600, "unit": "ml"},
+      {"name": "Un", "amount": 60, "unit": "g"},
+      {"name": "Tereyağı", "amount": 50, "unit": "g"}
+    ],
+    "steps": [
+      "Makarnayı haşlayıp süz.",
+      "Tereyağı, un ve sütle beşamel sos hazırlayıp fırında üzeri kızarana kadar pişir."
+    ]
+  },
+  {
+    "id": "menemen",
+    "name": "Menemen",
+    "name_en": "Menemen",
+    "servings": 2,
+    "ingredients": [
+      {"name": "Yumurta", "amount": 3, "unit": "adet"},
+      {"name": "Domates", "amount": 300, "unit": "g"},
+      {"name": "Biber", "amount": 120, "unit": "g"},
+      {"name": "Tereyağı", "amount": 25, "unit": "g"}
+    ],
+    "steps": [
+      "Biber ve domatesi tereyağında yumuşayana kadar kavur.",
+      "Yumurtaları kırıp kıvam alana kadar karıştır."
+    ]
+  },
+  {
+    "id": "chicken_saute",
+    "name": "Tavuk Sote",
+    "name_en": "Chicken Saute",
+    "servings": 4,
+    "ingredients": [
+      {"name": "Tavuk Göğsü", "amount": 600, "unit": "g"},
+      {"name": "Soğan", "amount": 2, "unit": "adet"},
+      {"name": "Domates", "amount": 250, "unit": "g"},
+      {"name": "Zeytinyağı", "amount": 40, "unit": "ml"}
+    ],
+    "steps": [
+      "Zeytinyağında tavukları suyunu salıp çekene kadar sotele.",
+      "Soğan ve domatesi ekleyip pişmeye bırak."
+    ]
+  },
+  {
+    "id": "rice_pudding",
+    "name": "Sütlaç",
+    "name_en": "Rice Pudding",
+    "servings": 5,
+    "ingredients": [
+      {"name": "Süt", "amount": 1000, "unit": "ml"},
+      {"name": "Pirinç", "amount": 120, "unit": "g"},
+      {"name": "Şeker", "amount": 180, "unit": "g"},
+      {"name": "Su", "amount": 300, "unit": "ml"}
+    ],
+    "steps": [
+      "Pirinci suda yumuşayana kadar haşla.",
+      "Süt ve şekeri ekleyip kıvam alana kadar kaynat."
+    ]
   }
 ]
