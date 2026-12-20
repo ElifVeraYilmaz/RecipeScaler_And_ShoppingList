@@ -61,3 +61,13 @@ def test_invalid_servings_and_missing_recipe():
 
     with pytest.raises(RecipeNotFoundError):
         find_recipe_by_id([recipe], "yok")
+
+def test_kitchen_hint_cup_plus_tbsp():
+    from app.unit_converter import format_kitchen_hint
+
+    hint_tr = format_kitchen_hint("Un", 400.0, "g", lang="tr")
+    assert hint_tr is not None
+    assert "su bardağı" in hint_tr
+    assert "yemek kaşığı" in hint_tr
+
+    assert format_kitchen_hint("Yumurta", 1.5, "adet", lang="tr") is None

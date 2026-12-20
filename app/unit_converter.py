@@ -100,15 +100,38 @@ def format_kitchen_hint(name: str, amount: float, unit: str | None, lang: str = 
     if not ratios or ratios["category"] != category:
         return None
 
-    cups = base_amount / ratios["cup"]
-    if cups >= 0.5:
-        value = round(cups * 2) / 2 if cups < 2 else round(cups, 1)
-        label = "su bardağı" if lang == "tr" else "cups"
-        prefix = "≈ " if lang == "tr" else "~"
-        return f"{prefix}{value:g} {label}"
+    cup_size = ratios["cup"]
+    tbsp_size = ratios["tbsp"]
+    cups = base_amount / cup_size
 
-    tbsp = base_amount / ratios["tbsp"]
-    value = round(tbsp * 2) / 2 if tbsp < 3 else round(tbsp, 1)
-    label = "yemek kaşığı" if lang == "tr" else "tbsp"
+    if cups > 5.0:
+        return None
+
     prefix = "≈ " if lang == "tr" else "~"
-    return f"{prefix}{value:g} {label}"
+    cup_label = "su bardağı" if lang == "tr" else "cups"
+    tbsp_label = "yemek kaşığı" if lang == "tr" else "tbsp"
+
+    if cups >= 0.5:
+        base_cups = int(cups * 2) / 2.0
+        remainder = max(0.0, base_amount - (base_cups * cup_size))
+        tbsp_raw = remainder / tbsp_size
+        tbsp_rounded = round(tbsp_raw * 2) / 2.0
+
+        # Kaşık kısmı 1 bardağa tamamlanıyorsa bardağı 0.5 artır
+        if tbsp_rounded * tbsp_size >= cup_size * 0.9:
+            base_cups += 0.5
+            tbsp_rounded = 0.0
+
+        if base_cups > 5.0:
+            return None
+
+        cup_part = f"{base_cups:g} {cup_label}"
+        if tbsp_rounded >= 0.5:
+            return f"{prefix}{cup_part} + {tbsp_rounded:g} {tbsp_label}"
+        return f"{prefix}{cup_part}"
+
+    tbsp = base_amount / tbsp_size
+    if tbsp < 0.5:
+        return None
+    tbsp_value = round(tbsp * 2) / 2.0 if tbsp < 3 else round(tbsp, 1)
+    return f"{prefix}{tbsp_value:g} {tbsp_label}"
