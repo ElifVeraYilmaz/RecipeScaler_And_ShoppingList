@@ -2,22 +2,29 @@
 {% block content %}
     <h1>{{ t.shopping_heading }}</h1>
 
-    {% if items %}
-        <ul id="shopping-list" class="shopping-list">
-            {% for item in items %}
-                <li class="shopping-item">
-                    <label>
-                        <input type="checkbox" class="check-box" onchange="toggleItem(this)">
-                        <span>
-                            {{ item.name }}: {{ item.amount }} {{ item.unit }}
-                            {% if item.kitchen_hint %}
-                                <small class="muted">({{ item.kitchen_hint }})</small>
-                            {% endif %}
-                        </span>
-                    </label>
-                </li>
+    {% if grouped_items %}
+        <div class="shopping-groups">
+            {% for group in grouped_items %}
+                <section class="recipe-group-card" data-recipe-id="{{ group.recipe_id }}">
+                    <h2>{{ group.recipe_name }}</h2>
+                    <ul class="shopping-list">
+                        {% for item in group.items %}
+                            <li class="shopping-item" data-key="{{ group.recipe_id }}::{{ loop.index0 }}">
+                                <label>
+                                    <input type="checkbox" class="check-box" onchange="toggleItem(this)">
+                                    <span>
+                                        {{ item.name }}: {{ item.amount }} {{ item.unit }}
+                                        {% if item.kitchen_hint %}
+                                            <small class="muted">({{ item.kitchen_hint }})</small>
+                                        {% endif %}
+                                    </span>
+                                </label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
             {% endfor %}
-        </ul>
+        </div>
 
         <div class="actions">
             <form method="post" action="{{ url_for('main.clear_shopping_list') }}">
@@ -29,7 +36,7 @@
     {% endif %}
 
     <script>
-        const STORAGE_KEY = "checkedShoppingItems_{{ lang }}";
+        const STORAGE_KEY = "checkedShoppingItemsGrouped_{{ lang }}";
 
         function toggleItem(checkbox) {
             const li = checkbox.closest(".shopping-item");
@@ -38,20 +45,18 @@
         }
 
         function saveCheckedState() {
-            const state = [...document.querySelectorAll(".shopping-item")].map((li, i) => ({
-                i,
-                checked: li.querySelector(".check-box").checked
-            }));
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            const checkedKeys = [...document.querySelectorAll(".shopping-item")]
+                .filter(li => li.querySelector(".check-box").checked)
+                .map(li => li.dataset.key);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedKeys));
         }
 
         function loadCheckedState() {
-            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-            const items = document.querySelectorAll(".shopping-item");
-            saved.forEach(({ i, checked }) => {
-                if (items[i] && checked) {
-                    items[i].querySelector(".check-box").checked = true;
-                    items[i].classList.add("checked");
+            const saved = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+            document.querySelectorAll(".shopping-item").forEach(li => {
+                if (saved.has(li.dataset.key)) {
+                    li.querySelector(".check-box").checked = true;
+                    li.classList.add("checked");
                 }
             });
         }

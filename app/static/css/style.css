@@ -114,3 +114,20 @@ body {
     text-decoration: line-through;
     opacity: 0.55;
 }
+
+.shopping-groups {
+    display: grid;
+    gap: 16px;
+}
+
+.recipe-group-card {
+    border: 1px solid #d6d9d4;
+    border-radius: 12px;
+    padding: 16px 20px;
+    background: #fff;
+}
+
+.recipe-group-card h2 {
+    margin: 0 0 12px;
+    font-size: 1.15rem;
+}

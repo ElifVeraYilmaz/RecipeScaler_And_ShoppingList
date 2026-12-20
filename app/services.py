@@ -97,5 +97,67 @@ def build_shopping_list(
                 "kitchen_hint": kitchen_hint,
             }
         )
+        return shopping_list
 
-    return shopping_list
+def build_shopping_list_grouped(
+    selected_items: List[Dict],
+    recipes: Optional[List[Recipe]] = None,
+    lang: str = "tr",
+) -> List[Dict]:
+    """Group scaled ingredients by recipe so each recipe renders in its own box."""
+    recipe_pool = recipes if recipes is not None else load_recipes()
+    groups: Dict[str, Dict] = {}
+
+    for selection in selected_items:
+        recipe_id = selection["recipe_id"]
+        recipe = find_recipe_by_id(recipe_pool, recipe_id)
+        target_servings = int(selection["servings"])
+        scaled_ingredients = recipe.scale(target_servings)
+
+        recipe_title = recipe.name_en if lang == "en" else recipe.name
+
+        if recipe_id not in groups:
+            groups[recipe_id] = {
+                "recipe_id": recipe_id,
+                "recipe_name": recipe_title,
+                "servings_total": 0,
+                "totals": {},
+            }
+
+        groups[recipe_id]["servings_total"] += target_servings
+        totals = groups[recipe_id]["totals"]
+
+        for ing in scaled_ingredients:
+            base_amount, category = to_base_amount(ing.amount, ing.unit)
+            key = (ing.name.strip().lower(), ing.name.strip(), category)
+            totals[key] = totals.get(key, 0.0) + base_amount
+
+    grouped_list: List[Dict] = []
+    for group in groups.values():
+        items: List[Dict] = []
+        for (_, display_name, category), total_base in group["totals"].items():
+            base_unit = BASE_UNIT_BY_CATEGORY[category]
+            shown_amount, shown_unit = format_amount(total_base, base_unit)
+            items.append(
+                {
+                    "name": display_name,
+                    "amount": shown_amount,
+                    "unit": shown_unit,
+                    "kitchen_hint": format_kitchen_hint(
+                        display_name, shown_amount, shown_unit, lang=lang
+                    ),
+                }
+            )
+
+        grouped_list.append(
+            {
+                "recipe_id": group["recipe_id"],
+                "recipe_name": group["recipe_name"],
+                "servings_total": group["servings_total"],
+                "items": items,
+            }
+        )
+
+    return grouped_list
+
+ 
