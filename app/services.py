@@ -97,7 +97,9 @@ def build_shopping_list(
                 "kitchen_hint": kitchen_hint,
             }
         )
-        return shopping_list
+
+    return shopping_list
+
 
 def build_shopping_list_grouped(
     selected_items: List[Dict],
@@ -159,5 +161,3 @@ def build_shopping_list_grouped(
         )
 
     return grouped_list
-
- 
