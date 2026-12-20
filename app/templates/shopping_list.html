@@ -5,10 +5,11 @@
     {% if grouped_items %}
         <div class="shopping-groups">
             {% for group in grouped_items %}
+                {% set group_items = group.get("items", []) if group is mapping else [] %}
                 <section class="recipe-group-card" data-recipe-id="{{ group.recipe_id }}">
                     <h2>{{ group.recipe_name }}</h2>
                     <ul class="shopping-list">
-                        {% for item in group.items %}
+                        {% for item in group_items %}
                             <li class="shopping-item" data-key="{{ group.recipe_id }}::{{ loop.index0 }}">
                                 <label>
                                     <input type="checkbox" class="check-box" onchange="toggleItem(this)">
