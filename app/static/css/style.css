@@ -131,3 +131,351 @@ body {
     margin: 0 0 12px;
     font-size: 1.15rem;
 }
+
+/* ========================================
+   MODERN MINIMALIST THEME
+   Recipe Scaler
+   ======================================== */
+
+/* Genel görünüm */
+body {
+    background-color: #f7f6f2;
+    color: #252923;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Üst navigasyon */
+.topbar {
+    background: rgba(255, 255, 255, 0.96);
+    padding: 17px 32px;
+    border-bottom: 1px solid #e8e8e1;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+}
+
+.topbar a {
+    color: #292e29;
+    transition: color 0.2s ease;
+}
+
+.topbar a:hover {
+    color: #286b50;
+}
+
+/* Ana içerik alanı */
+.container {
+    max-width: 1180px;
+    margin: 42px auto;
+    padding: 0 24px;
+}
+
+/* Başlıklar */
+h1, h2, h3 {
+    color: #252923;
+    letter-spacing: -0.6px;
+}
+
+h1 {
+    font-size: clamp(2rem, 4vw, 2.7rem);
+    font-weight: 750;
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-weight: 700;
+}
+
+/* Arama alanı */
+.search-row {
+    gap: 12px;
+    margin-bottom: 26px;
+}
+
+.search-row input {
+    min-width: 0;
+    padding: 14px 17px;
+    border: 1px solid #dedfd8;
+    border-radius: 10px;
+    background: #fff;
+    color: #292e29;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-row input:focus {
+    border-color: #286b50;
+    box-shadow: 0 0 0 3px rgba(40, 107, 80, 0.10);
+}
+
+/* Butonlar */
+.btn {
+    padding: 11px 19px;
+    border: 1px solid #286b50;
+    background: #286b50;
+    color: #fff;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    background: #20563f;
+    border-color: #20563f;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(40, 107, 80, 0.15);
+}
+
+.btn-secondary {
+    background: #fff;
+    color: #286b50;
+    border-color: #286b50;
+}
+
+.btn-secondary:hover {
+    background: #eef5f0;
+    color: #20563f;
+}
+
+/* Tarif kartları */
+.grid {
+    gap: 20px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #e7e7e0;
+    border-radius: 15px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(30, 40, 30, 0.025);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    border-color: #d5e2d8;
+    box-shadow: 0 10px 25px rgba(30, 40, 30, 0.07);
+}
+
+.card h3 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+/* Açıklama metinleri */
+.muted {
+    color: #777b75;
+    font-size: 15px;
+}
+
+/* Kart içi butonlar */
+.actions {
+    gap: 10px;
+    margin-top: 16px;
+}
+
+/* Alışveriş listesi */
+.shopping-list {
+    background: #fff;
+    border: 1px solid #e7e7e0;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(30, 40, 30, 0.025);
+}
+
+.shopping-item {
+    padding: 15px 20px;
+    border-bottom: 1px solid #f0f0eb;
+    transition: background 0.2s ease;
+}
+
+.shopping-item:hover {
+    background: #f8faf7;
+}
+
+.shopping-item label {
+    gap: 12px;
+}
+
+.shopping-item input[type="checkbox"] {
+    accent-color: #286b50;
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+.shopping-item.checked span {
+    color: #92978f;
+}
+
+/* Gruplanmış tarif kartları */
+.shopping-groups {
+    gap: 20px;
+}
+
+.recipe-group-card {
+    background: #fff;
+    border: 1px solid #e5e7df;
+    border-radius: 15px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(30, 40, 30, 0.025);
+}
+
+.recipe-group-card h2 {
+    color: #286b50;
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+/* Form elemanları */
+input, select, textarea {
+    font-family: inherit;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(40, 107, 80, 0.25);
+    outline-offset: 3px;
+}
+
+/* Mobil uyumluluk */
+@media (max-width: 768px) {
+
+    .topbar {
+        padding: 14px 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .topbar a {
+        margin-left: 8px;
+        font-size: 14px;
+    }
+
+    .container {
+        margin: 26px auto;
+        padding: 0 16px;
+    }
+
+    .search-row {
+        flex-direction: column;
+    }
+
+    .search-row input {
+        width: auto;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .card {
+        padding: 19px;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    .actions .btn {
+        text-align: center;
+    }
+}
+
+/* Animasyonları azaltma tercihi */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        transform: none !important;
+    }
+}
+
+
+/* ========================================
+   RECIPE DETAIL PAGE
+   ======================================== */
+
+/* Tarif detayındaki açıklama */
+.container > .muted {
+    font-size: 16px;
+    margin: 12px 0 24px;
+}
+
+/* Bölüm başlıkları */
+.container > h3 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-top: 30px;
+    margin-bottom: 15px;
+    color: #286b50;
+}
+
+/* Malzeme ve tarif listeleri */
+.container > ul,
+.container > ol {
+    background: #fff;
+    border: 1px solid #e7e7e0;
+    border-radius: 14px;
+    padding: 20px 24px 20px 44px;
+    box-shadow: 0 2px 8px rgba(30, 40, 30, 0.025);
+}
+
+/* Liste elemanları */
+.container > ul li,
+.container > ol li {
+    padding: 9px 5px;
+    border-bottom: 1px solid #f0f0eb;
+    color: #454b45;
+    line-height: 1.7;
+}
+
+.container > ul li:last-child,
+.container > ol li:last-child {
+    border-bottom: none;
+}
+
+/* Porsiyon güncelleme formu */
+.container form.search-row {
+    max-width: 480px;
+    margin-top: 20px;
+}
+
+.container form.search-row input {
+    max-width: 180px;
+}
+
+/* Alışveriş listesine ekleme alanı */
+.container > form:not(.search-row) {
+    margin-top: 24px;
+}
+
+/* Detay sayfası mobil görünümü */
+@media (max-width: 600px) {
+    .container > ul,
+    .container > ol {
+        padding: 16px 18px 16px 38px;
+    }
+
+    .container > h3 {
+        font-size: 19px;
+    }
+
+    .container form.search-row {
+        max-width: 100%;
+    }
+}
