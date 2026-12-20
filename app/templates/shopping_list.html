@@ -8,7 +8,12 @@
                 <li class="shopping-item">
                     <label>
                         <input type="checkbox" class="check-box" onchange="toggleItem(this)">
-                        <span>{{ item.name }}: {{ item.amount }} {{ item.unit }}</span>
+                        <span>
+                            {{ item.name }}: {{ item.amount }} {{ item.unit }}
+                            {% if item.kitchen_hint %}
+                                <small class="muted">({{ item.kitchen_hint }})</small>
+                            {% endif %}
+                        </span>
                     </label>
                 </li>
             {% endfor %}

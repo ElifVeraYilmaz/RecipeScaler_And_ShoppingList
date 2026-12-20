@@ -1,7 +1,5 @@
 from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
 
-from app.translations import get_lang
-
 from app.exceptions import InvalidServingsError, RecipeNotFoundError
 from app.services import (
     build_shopping_list,
@@ -9,6 +7,7 @@ from app.services import (
     load_recipes,
     search_recipes_by_ingredient,
 )
+from app.translations import get_lang
 
 bp = Blueprint("main", __name__)
 
@@ -70,9 +69,10 @@ def add_to_shopping_list():
 def shopping_list():
     recipes = load_recipes()
     selected_items = _get_selected_items()
+    lang = get_lang(session.get("lang"))
 
     try:
-        merged_items = build_shopping_list(selected_items, recipes=recipes)
+        merged_items = build_shopping_list(selected_items, recipes=recipes, lang=lang)
     except (RecipeNotFoundError, InvalidServingsError) as exc:
         return render_template("error.html", message=str(exc)), 400
 
@@ -94,10 +94,11 @@ def clear_shopping_list():
 def api_shopping_list():
     payload = request.get_json(silent=True) or {}
     selected_items = payload.get("items", [])
+    lang = get_lang(session.get("lang"))
 
     try:
         recipes = load_recipes()
-        merged_items = build_shopping_list(selected_items, recipes=recipes)
+        merged_items = build_shopping_list(selected_items, recipes=recipes, lang=lang)
     except (RecipeNotFoundError, InvalidServingsError) as exc:
         return jsonify({"error": str(exc)}), 400
 
