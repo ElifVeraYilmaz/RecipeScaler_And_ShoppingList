@@ -100,3 +100,9 @@ def api_shopping_list():
         return jsonify({"error": str(exc)}), 400
 
     return jsonify({"items": merged_items})
+
+
+@bp.route("/lang/<lang>")
+def set_language(lang: str):
+    session["lang"] = get_lang(lang)
+    return redirect(request.referrer or url_for("main.index"))

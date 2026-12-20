@@ -1,18 +1,20 @@
 <!doctype html>
-<html lang="tr">
+<html lang="{{ lang }}">
 <head>
     <meta charset="utf-8">
-    <title>Recipe Scaler</title>
+    <title>{{ t.brand }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
     <header class="topbar">
-        <a href="{{ url_for('main.index') }}">Recipe Scaler</a>
+        <a href="{{ url_for('main.index') }}">{{ t.brand }}</a>
         <nav>
-            <a href="{{ url_for('main.index') }}">Tarifler</a>
+            <a href="{{ url_for('main.index') }}">{{ t.nav_recipes }}</a>
             <a href="{{ url_for('main.shopping_list') }}">
-                Alışveriş Listesi ({{ selected_count | default(0) }})
+                {{ t.nav_shopping_list }} ({{ selected_count | default(0) }})
             </a>
+            <a href="{{ url_for('main.set_language', lang='tr') }}">TR</a>
+            <a href="{{ url_for('main.set_language', lang='en') }}">EN</a>
         </nav>
     </header>
     <main class="container">

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-    <h1>Alışveriş Listesi</h1>
+    <h1>{{ t.shopping_heading }}</h1>
 
     {% if items %}
         <ul id="shopping-list" class="shopping-list">
@@ -16,14 +16,16 @@
 
         <div class="actions">
             <form method="post" action="{{ url_for('main.clear_shopping_list') }}">
-                <button class="btn btn-secondary" type="submit">Listeyi Temizle</button>
+                <button class="btn btn-secondary" type="submit">{{ t.clear_list_btn }}</button>
             </form>
         </div>
     {% else %}
-        <p class="muted">Henüz alışveriş listesine tarif eklenmedi.</p>
+        <p class="muted">{{ t.empty_list }}</p>
     {% endif %}
 
     <script>
+        const STORAGE_KEY = "checkedShoppingItems_{{ lang }}";
+
         function toggleItem(checkbox) {
             const li = checkbox.closest(".shopping-item");
             li.classList.toggle("checked", checkbox.checked);
@@ -35,11 +37,11 @@
                 i,
                 checked: li.querySelector(".check-box").checked
             }));
-            localStorage.setItem("checkedShoppingItems", JSON.stringify(state));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
 
         function loadCheckedState() {
-            const saved = JSON.parse(localStorage.getItem("checkedShoppingItems") || "[]");
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
             const items = document.querySelectorAll(".shopping-item");
             saved.forEach(({ i, checked }) => {
                 if (items[i] && checked) {
