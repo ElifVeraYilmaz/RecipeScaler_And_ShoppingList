@@ -2,8 +2,13 @@ import pytest
 
 from app.exceptions import IncompatibleUnitError, InvalidServingsError, RecipeNotFoundError
 from app.models import Ingredient, Recipe
-from app.services import build_shopping_list, find_recipe_by_id, search_recipes_by_ingredient
-from app.unit_converter import format_amount
+from app.services import (
+    build_shopping_list,
+    build_shopping_list_grouped,
+    find_recipe_by_id,
+    search_recipes_by_ingredient,
+)
+from app.unit_converter import format_amount, format_kitchen_hint
 
 
 def test_ingredient_scaling_and_merging():
@@ -45,8 +50,42 @@ def test_search_and_shopping_list():
     shopping = build_shopping_list(
         [{"recipe_id": "r1", "servings": 4}, {"recipe_id": "r2", "servings": 4}],
         recipes=recipes,
+        lang="tr",
     )
-    assert shopping == [{"name": "Süt", "amount": 1.0, "unit": "l"}]
+    assert shopping == [
+        {
+            "name": "Süt",
+            "amount": 1.0,
+            "unit": "l",
+            "kitchen_hint": "≈ 5 su bardağı",
+        }
+    ]
+
+
+def test_shopping_list_grouped_by_recipe():
+    recipes = [
+        Recipe(
+            id="r1",
+            name="Pankek",
+            name_en="Pancakes",
+            servings=2,
+            ingredients=[Ingredient("Un", 200, "g")],
+        ),
+        Recipe(
+            id="r2",
+            name="Sütlaç",
+            name_en="Rice Pudding",
+            servings=4,
+            ingredients=[Ingredient("Süt", 500, "ml")],
+        ),
+    ]
+    grouped = build_shopping_list_grouped(
+        [{"recipe_id": "r1", "servings": 2}, {"recipe_id": "r2", "servings": 4}],
+        recipes=recipes,
+        lang="tr",
+    )
+    assert [g["recipe_name"] for g in grouped] == ["Pankek", "Sütlaç"]
+    assert grouped[0]["items"][0]["name"] == "Un"
 
 
 def test_incompatible_unit_raises():
@@ -62,9 +101,8 @@ def test_invalid_servings_and_missing_recipe():
     with pytest.raises(RecipeNotFoundError):
         find_recipe_by_id([recipe], "yok")
 
-def test_kitchen_hint_cup_plus_tbsp():
-    from app.unit_converter import format_kitchen_hint
 
+def test_kitchen_hint_cup_plus_tbsp():
     hint_tr = format_kitchen_hint("Un", 400.0, "g", lang="tr")
     assert hint_tr is not None
     assert "su bardağı" in hint_tr
