@@ -1,5 +1,8 @@
+import pytest
+
+from app.exceptions import IncompatibleUnitError, InvalidServingsError, RecipeNotFoundError
 from app.models import Ingredient, Recipe
-from app.services import build_shopping_list, search_recipes_by_ingredient
+from app.services import build_shopping_list, find_recipe_by_id, search_recipes_by_ingredient
 from app.unit_converter import format_amount
 
 
@@ -44,3 +47,17 @@ def test_search_and_shopping_list():
         recipes=recipes,
     )
     assert shopping == [{"name": "Süt", "amount": 1.0, "unit": "l"}]
+
+
+def test_incompatible_unit_raises():
+    with pytest.raises(IncompatibleUnitError):
+        _ = Ingredient("Süt", 200, "ml") + Ingredient("Süt", 100, "g")
+
+
+def test_invalid_servings_and_missing_recipe():
+    recipe = Recipe(id="r1", name="Krep", name_en="Crepes", servings=4, ingredients=[])
+    with pytest.raises(InvalidServingsError):
+        recipe.scale(0)
+
+    with pytest.raises(RecipeNotFoundError):
+        find_recipe_by_id([recipe], "yok")
