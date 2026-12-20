@@ -1,0 +1,64 @@
+[
+  {
+    "id": "crepes",
+    "name": "Krep",
+    "name_en": "Crepes",
+    "servings": 4,
+    "ingredients": [
+      {"name": "Un", "amount": 300, "unit": "g"},
+      {"name": "Süt", "amount": 450, "unit": "ml"},
+      {"name": "Yumurta", "amount": 3, "unit": "adet"}
+    ],
+    "steps": [
+      "Un, süt ve yumurtayı pürüzsüz olana kadar çırp.",
+      "Yağlanmış tavada ince tabakalar halinde pişir."
+    ]
+  },
+  {
+    "id": "lentil_soup",
+    "name": "Mercimek Çorbası",
+    "name_en": "Lentil Soup",
+    "servings": 6,
+    "ingredients": [
+      {"name": "Kırmızı Mercimek", "amount": 200, "unit": "g"},
+      {"name": "Su", "amount": 1000, "unit": "ml"},
+      {"name": "Soğan", "amount": 1, "unit": "adet"}
+    ],
+    "steps": [
+      "Soğanı kavur, mercimek ve suyu ekleyip yumuşayana kadar kaynat.",
+      "Blenderdan geçirip servis et."
+    ]
+  },
+  {
+    "id": "pancakes",
+    "name": "Pankek",
+    "name_en": "Pancakes",
+    "servings": 3,
+    "ingredients": [
+      {"name": "Un", "amount": 400, "unit": "g"},
+      {"name": "Süt", "amount": 400, "unit": "ml"},
+      {"name": "Yumurta", "amount": 2, "unit": "adet"},
+      {"name": "Kabartma Tozu", "amount": 20, "unit": "g"}
+    ],
+    "steps": [
+      "Kuru ve sıvı malzemeleri karıştır.",
+      "Kısık ateşte önlü arkalı kızart."
+    ]
+  },
+  {
+    "id": "brownie",
+    "name": "Brownie",
+    "name_en": "Brownie",
+    "servings": 8,
+    "ingredients": [
+      {"name": "Tereyağı", "amount": 150, "unit": "g"},
+      {"name": "Çikolata", "amount": 200, "unit": "g"},
+      {"name": "Şeker", "amount": 200, "unit": "g"},
+      {"name": "Un", "amount": 100, "unit": "g"}
+    ],
+    "steps": [
+      "Tereyağı ve çikolatayı erit, şeker ve unu ekleyip karıştır.",
+      "180 derecede pişir."
+    ]
+  }
+]
