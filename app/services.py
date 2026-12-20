@@ -4,7 +4,7 @@ from typing import Dict, Iterable, List, Optional
 
 from app.exceptions import RecipeNotFoundError
 from app.models import Ingredient, Recipe
-from app.unit_converter import format_amount, to_base_amount
+from app.unit_converter import format_amount, format_kitchen_hint, to_base_amount
 
 DEFAULT_DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "recipes.json"
 
@@ -68,6 +68,7 @@ def search_recipes_by_ingredient(recipes: List[Recipe], query: str) -> List[Reci
 def build_shopping_list(
     selected_items: List[Dict],
     recipes: Optional[List[Recipe]] = None,
+    lang: str = "tr",
 ) -> List[Dict]:
     """Merge scaled ingredients from selected recipes into one shopping list."""
     recipe_pool = recipes if recipes is not None else load_recipes()
@@ -87,11 +88,13 @@ def build_shopping_list(
     for (_, display_name, category), total_base in totals.items():
         base_unit = BASE_UNIT_BY_CATEGORY[category]
         shown_amount, shown_unit = format_amount(total_base, base_unit)
+        kitchen_hint = format_kitchen_hint(display_name, shown_amount, shown_unit, lang=lang)
         shopping_list.append(
             {
                 "name": display_name,
                 "amount": shown_amount,
                 "unit": shown_unit,
+                "kitchen_hint": kitchen_hint,
             }
         )
 
