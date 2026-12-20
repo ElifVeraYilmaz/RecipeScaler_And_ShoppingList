@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-    <h1>Bir hata oluştu</h1>
+    <h1>{{ t.error_heading }}</h1>
     <p>{{ message }}</p>
-    <a class="btn" href="{{ url_for('main.index') }}">Ana Sayfaya Dön</a>
+    <a class="btn" href="{{ url_for('main.index') }}">{{ t.back_home }}</a>
 {% endblock %}

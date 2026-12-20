@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
-    <h1>{{ recipe.name }}</h1>
-    <p class="muted">Varsayılan: {{ recipe.servings }} porsiyon · Şu an: {{ target_servings }} porsiyon</p>
+    <h1>{{ recipe.name_en if lang == 'en' and recipe.name_en else recipe.name }}</h1>
+    <p class="muted">{{ t.default_servings }}: {{ recipe.servings }} {{ t.servings }} · {{ t.current_servings }}: {{ target_servings }} {{ t.servings }}</p>
 
     <form class="search-row" method="get" action="{{ url_for('main.recipe_detail', recipe_id=recipe.id) }}">
         <input type="number" name="servings" min="1" value="{{ target_servings }}">
-        <button class="btn" type="submit">Porsiyon Güncelle</button>
+        <button class="btn" type="submit">{{ t.update_servings_btn }}</button>
     </form>
 
-    <h3>Malzemeler</h3>
+    <h3>{{ t.ingredients_heading }}</h3>
     <ul>
         {% for ing in scaled_ingredients %}
             <li>{{ ing.name }}: {{ ing.amount | round(2) }} {{ ing.unit }}</li>
         {% endfor %}
     </ul>
 
-    <h3>Hazırlanışı</h3>
+    <h3>{{ t.steps_heading }}</h3>
     <ol>
         {% for step in recipe.steps %}
             <li>{{ step }}</li>
@@ -25,6 +25,6 @@
     <form method="post" action="{{ url_for('main.add_to_shopping_list') }}">
         <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
         <input type="hidden" name="servings" value="{{ target_servings }}">
-        <button class="btn" type="submit">Bu Porsiyonla Listeye Ekle</button>
+        <button class="btn" type="submit">{{ t.add_scaled_btn }}</button>
     </form>
 {% endblock %}
