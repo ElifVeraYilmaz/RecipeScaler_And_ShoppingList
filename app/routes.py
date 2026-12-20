@@ -1,5 +1,7 @@
 from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
 
+from app.translations import get_lang
+
 from app.exceptions import InvalidServingsError, RecipeNotFoundError
 from app.services import (
     build_shopping_list,
