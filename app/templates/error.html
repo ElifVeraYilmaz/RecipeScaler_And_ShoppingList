@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>Bir hata oluştu</h1>
+    <p>{{ message }}</p>
+    <a class="btn" href="{{ url_for('main.index') }}">Ana Sayfaya Dön</a>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>Alışveriş Listesi</h1>
+
+    {% if items %}
+        <ul id="shopping-list" class="shopping-list">
+            {% for item in items %}
+                <li class="shopping-item">
+                    <label>
+                        <input type="checkbox" class="check-box" onchange="toggleItem(this)">
+                        <span>{{ item.name }}: {{ item.amount }} {{ item.unit }}</span>
+                    </label>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <div class="actions">
+            <form method="post" action="{{ url_for('main.clear_shopping_list') }}">
+                <button class="btn btn-secondary" type="submit">Listeyi Temizle</button>
+            </form>
+        </div>
+    {% else %}
+        <p class="muted">Henüz alışveriş listesine tarif eklenmedi.</p>
+    {% endif %}
+
+    <script>
+        function toggleItem(checkbox) {
+            const li = checkbox.closest(".shopping-item");
+            li.classList.toggle("checked", checkbox.checked);
+            saveCheckedState();
+        }
+
+        function saveCheckedState() {
+            const state = [...document.querySelectorAll(".shopping-item")].map((li, i) => ({
+                i,
+                checked: li.querySelector(".check-box").checked
+            }));
+            localStorage.setItem("checkedShoppingItems", JSON.stringify(state));
+        }
+
+        function loadCheckedState() {
+            const saved = JSON.parse(localStorage.getItem("checkedShoppingItems") || "[]");
+            const items = document.querySelectorAll(".shopping-item");
+            saved.forEach(({ i, checked }) => {
+                if (items[i] && checked) {
+                    items[i].querySelector(".check-box").checked = true;
+                    items[i].classList.add("checked");
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", loadCheckedState);
+    </script>
+{% endblock %}

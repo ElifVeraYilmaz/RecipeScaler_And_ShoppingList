@@ -1,0 +1,116 @@
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0;
+    background: #f7f6f2;
+    color: #222;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    background: #fff;
+    border-bottom: 1px solid #e2e0d8;
+}
+
+.topbar a {
+    text-decoration: none;
+    color: #222;
+    font-weight: 600;
+    margin-left: 14px;
+}
+
+.container {
+    max-width: 960px;
+    margin: 28px auto;
+    padding: 0 20px;
+}
+
+.search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.search-row input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.btn {
+    padding: 9px 14px;
+    border: 1px solid #2f6f4e;
+    background: #2f6f4e;
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 14px;
+}
+
+.btn-secondary {
+    background: #fff;
+    color: #2f6f4e;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #e2e0d8;
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.card h3 {
+    margin: 0 0 6px;
+}
+
+.muted {
+    color: #666;
+    font-size: 14px;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.shopping-list {
+    list-style: none;
+    padding: 0;
+    background: #fff;
+    border: 1px solid #e2e0d8;
+    border-radius: 10px;
+}
+
+.shopping-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid #eee;
+}
+
+.shopping-item:last-child {
+    border-bottom: none;
+}
+
+.shopping-item label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.shopping-item.checked span {
+    text-decoration: line-through;
+    opacity: 0.55;
+}

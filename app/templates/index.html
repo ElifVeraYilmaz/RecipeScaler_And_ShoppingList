@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>Tarifler</h1>
+    <form class="search-row" method="get" action="{{ url_for('main.index') }}">
+        <input type="text" name="q" value="{{ query }}" placeholder="Malzemeye göre ara (ör. un, süt, yumurta)...">
+        <button class="btn" type="submit">Ara</button>
+        {% if query %}
+            <a class="btn btn-secondary" href="{{ url_for('main.index') }}">Sıfırla</a>
+        {% endif %}
+    </form>
+
+    <div class="grid">
+        {% for recipe in recipes %}
+            <div class="card">
+                <h3>{{ recipe.name }}</h3>
+                <p class="muted">{{ recipe.name_en }} · {{ recipe.servings }} porsiyon</p>
+                <p class="muted">{{ recipe.ingredients | length }} malzeme</p>
+                <div class="actions">
+                    <a class="btn btn-secondary" href="{{ url_for('main.recipe_detail', recipe_id=recipe.id) }}">Detay & Ölçek</a>
+                    <form method="post" action="{{ url_for('main.add_to_shopping_list') }}">
+                        <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+                        <input type="hidden" name="servings" value="{{ recipe.servings }}">
+                        <button class="btn" type="submit">Listeye Ekle</button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <p>Aramaya uygun tarif bulunamadı.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

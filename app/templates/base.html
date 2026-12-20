@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <title>Recipe Scaler</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <a href="{{ url_for('main.index') }}">Recipe Scaler</a>
+        <nav>
+            <a href="{{ url_for('main.index') }}">Tarifler</a>
+            <a href="{{ url_for('main.shopping_list') }}">
+                Alışveriş Listesi ({{ selected_count | default(0) }})
+            </a>
+        </nav>
+    </header>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

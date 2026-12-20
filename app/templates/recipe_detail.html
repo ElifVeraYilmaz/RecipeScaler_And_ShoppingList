@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>{{ recipe.name }}</h1>
+    <p class="muted">Varsayılan: {{ recipe.servings }} porsiyon · Şu an: {{ target_servings }} porsiyon</p>
+
+    <form class="search-row" method="get" action="{{ url_for('main.recipe_detail', recipe_id=recipe.id) }}">
+        <input type="number" name="servings" min="1" value="{{ target_servings }}">
+        <button class="btn" type="submit">Porsiyon Güncelle</button>
+    </form>
+
+    <h3>Malzemeler</h3>
+    <ul>
+        {% for ing in scaled_ingredients %}
+            <li>{{ ing.name }}: {{ ing.amount | round(2) }} {{ ing.unit }}</li>
+        {% endfor %}
+    </ul>
+
+    <h3>Hazırlanışı</h3>
+    <ol>
+        {% for step in recipe.steps %}
+            <li>{{ step }}</li>
+        {% endfor %}
+    </ol>
+
+    <form method="post" action="{{ url_for('main.add_to_shopping_list') }}">
+        <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+        <input type="hidden" name="servings" value="{{ target_servings }}">
+        <button class="btn" type="submit">Bu Porsiyonla Listeye Ekle</button>
+    </form>
+{% endblock %}
