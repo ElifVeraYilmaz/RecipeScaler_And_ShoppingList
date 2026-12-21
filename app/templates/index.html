@@ -1,50 +1,56 @@
 {% extends "base.html" %}
 {% block content %}
-    <h1>{{ t.recipes_heading }}</h1>
+<div class="hero-section">
+    <h1 class="hero-title">{{ t.recipes_heading }}</h1>
+    <p class="hero-subtitle">
+        {{ 'Find your next favorite recipe!' if lang == 'en' else 'Bir sonraki favori tarifini keşfet!' }}
+    </p>
+
     <form class="search-row" method="get" action="{{ url_for('main.index') }}">
         <input type="text" name="q" value="{{ query }}" placeholder="{{ t.search_placeholder }}">
-        <button class="btn" type="submit">{{ t.search_btn }}</button>
+        <input type="hidden" name="category" value="{{ selected_category | default('all') }}">
+        <button class="btn btn-pill" type="submit">{{ t.search_btn }}</button>
         {% if query %}
-            <a class="btn btn-secondary" href="{{ url_for('main.index') }}">{{ t.reset_btn }}</a>
+            <a class="btn btn-secondary btn-pill" href="{{ url_for('main.index', category=selected_category | default('all')) }}">{{ t.reset_btn }}</a>
         {% endif %}
     </form>
 
-    <div class="grid">
-        {% for recipe in recipes %}
-            <div class="card">
-                <h3>{{ recipe.name_en if lang == 'en' and recipe.name_en else recipe.name }}</h3>
-                <p class="muted">{{ recipe.name if lang == 'en' else recipe.name_en }} · {{ recipe.servings }} {{ t.servings }}</p>
-                <p class="muted">{{ recipe.ingredients | length }} {{ t.ingredients_count }}</p>
-                <div class="actions">
-                    <a class="btn btn-secondary" href="{{ url_for('main.recipe_detail', recipe_id=recipe.id) }}">{{ t.detail_scale_btn }}</a>
-                    <form method="post" action="{{ url_for('main.add_to_shopping_list') }}">
-                        <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
-                        <input type="hidden" name="servings" value="{{ recipe.servings }}">
-                        <button class="btn" type="submit">{{ t.add_to_list_btn }}</button>
-                    </form>
-                </div>
-            </div>
-        {% else %}
-            <p>{{ t.no_recipes }}</p>
+    {% set categories = [
+        ('all', 'All' if lang == 'en' else 'Tümü', '★'),
+        ('breakfast', 'Breakfast' if lang == 'en' else 'Kahvaltı', '🍳'),
+        ('soup', 'Soup' if lang == 'en' else 'Çorba', '🥣'),
+        ('dessert', 'Dessert' if lang == 'en' else 'Tatlı', '🍰'),
+        ('pasta', 'Pasta' if lang == 'en' else 'Makarna', '🍝'),
+        ('healthy', 'Healthy' if lang == 'en' else 'Sağlıklı', '💚'),
+    ] %}
+    <div class="category-bar">
+        {% for cat_key, cat_label, cat_icon in categories %}
+            <a class="cat-pill {{ 'active' if (selected_category | default('all')) == cat_key else '' }}"
+               href="{{ url_for('main.index', q=query, category=cat_key) }}">
+                <span class="cat-icon" aria-hidden="true">{{ cat_icon }}</span>
+                <span>{{ cat_label }}</span>
+            </a>
         {% endfor %}
     </div>
+</div>
+
+<div class="grid-4">
+    {% for recipe in recipes %}
+        <div class="card">
+            <h3>{{ recipe.name_en if lang == 'en' and recipe.name_en else recipe.name }}</h3>
+            <p class="muted">{{ recipe.name if lang == 'en' else recipe.name_en }} · {{ recipe.servings }} {{ t.servings }}</p>
+            <p class="muted small-meta">{{ recipe.ingredients | length }} {{ t.ingredients_count }}</p>
+            <div class="actions-stacked">
+                <a class="btn btn-secondary btn-block" href="{{ url_for('main.recipe_detail', recipe_id=recipe.id) }}">{{ t.detail_scale_btn }}</a>
+                <form method="post" action="{{ url_for('main.add_to_shopping_list') }}">
+                    <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+                    <input type="hidden" name="servings" value="{{ recipe.servings }}">
+                    <button class="btn btn-block" type="submit">{{ t.add_to_list_btn }}</button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <p class="muted">{{ t.no_recipes }}</p>
+    {% endfor %}
+</div>
 {% endblock %}
-
-/* Tarif kartı form hizalaması */
-.actions form {
-    display: inline-flex;
-    margin: 0;
-}
-
-.actions form button {
-    font-family: inherit;
-}
-
-/* Kart metinlerinin düzeni */
-.card p {
-    margin: 10px 0;
-}
-
-.card h3 {
-    line-height: 1.4;
-}
