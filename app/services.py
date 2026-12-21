@@ -128,6 +128,7 @@ def load_recipes(data_path: Path = DEFAULT_DATA_PATH) -> List[Recipe]:
                 servings=item["servings"],
                 ingredients=ingredients,
                 steps=item.get("steps", []),
+                steps_en=item.get("steps_en", []),
                 category=item.get("category", "other"),
             )
         )
