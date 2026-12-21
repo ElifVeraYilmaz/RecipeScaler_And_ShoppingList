@@ -19,13 +19,40 @@ def _get_selected_items() -> list:
     return list(session.get("selected_items", []))
 
 
+def _normalize_multi_query(raw_query: str) -> str:
+    """Normalize comma-separated ingredient terms while preserving clean display text."""
+    parts = [part.strip() for part in (raw_query or "").split(",") if part.strip()]
+    seen = set()
+    unique_parts = []
+    for part in parts:
+        key = part.lower()
+        if key not in seen:
+            seen.add(key)
+            unique_parts.append(part)
+    return ", ".join(unique_parts)
+
+
 @bp.route("/")
 def index():
-    query = request.args.get("q", "")
+    raw_query = request.args.get("q", "")
+    query = _normalize_multi_query(raw_query)
     selected_category = request.args.get("category", "all").strip().lower()
     recipes = load_recipes()
 
-    filtered_recipes = search_recipes_by_ingredient(recipes, query)
+    terms = [term.strip() for term in query.split(",") if term.strip()]
+    if len(terms) > 1:
+        matched = []
+        seen_ids = set()
+        for term in terms:
+            for recipe in search_recipes_by_ingredient(recipes, term):
+                recipe_key = getattr(recipe, "id", id(recipe))
+                if recipe_key not in seen_ids:
+                    seen_ids.add(recipe_key)
+                    matched.append(recipe)
+        filtered_recipes = matched
+    else:
+        filtered_recipes = search_recipes_by_ingredient(recipes, query)
+
     filtered_recipes = filter_recipes_by_category(filtered_recipes, selected_category)
     selected_items = _get_selected_items()
 
