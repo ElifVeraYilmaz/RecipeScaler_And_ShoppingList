@@ -47,17 +47,27 @@ body::before {
 .topbar a.brand {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     text-decoration: none;
-    color: #1d4731;
-    font-family: "Playfair Display", "Fraunces", Georgia, serif;
+    color: #16402b;
+    font-family: "Playfair Display", Georgia, serif;
     font-style: italic;
-    font-weight: 700;
-    font-size: 1.48rem;
+    font-weight: 600;
+    font-size: clamp(1.35rem, 2vw, 1.65rem);
     letter-spacing: 0.08em;
     line-height: 1;
     margin-left: 0;
     transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.brand-leaf {
+    height: 1.45em;
+    width: auto;
+    max-height: 42px;
+    object-fit: contain;
+    display: block;
+    transform: translateY(-1px) rotate(-6deg);
+    pointer-events: none;
 }
 
 .brand:hover,
@@ -148,14 +158,15 @@ h1, h2, h3 {
 
 h1,
 .hero-title {
-    font-family: "Fraunces", Georgia, "Times New Roman", serif;
-    font-size: clamp(2.25rem, 4.5vw, 3.15rem);
+    font-family: "Fraunces", "Playfair Display", Georgia, serif;
+    font-style: normal;
+    font-size: clamp(3.1rem, 6.2vw, 4.85rem);
     font-weight: 700;
-    font-variation-settings: "SOFT" 50, "WONK" 1;
-    color: #1d4731;
-    letter-spacing: -0.025em;
-    line-height: 1.12;
-    margin: 0 0 10px;
+    font-variation-settings: "SOFT" 25, "WONK" 0;
+    color: #16402b;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0 0 12px;
 }
 
 h2 {
@@ -163,11 +174,15 @@ h2 {
 }
 
 .hero-subtitle {
+    font-family: "Playfair Display", Georgia, serif;
     font-style: italic;
-    color: #355442;
-    margin: 0 0 22px;
-    font-size: 1.1rem;
-    max-width: 60ch;
+    font-weight: 400;
+    color: #2c4a3a;
+    margin: 0 0 26px;
+    font-size: clamp(1.2rem, 2.2vw, 1.85rem);
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    max-width: none;
 }
 
 /* Arama Alanı */
