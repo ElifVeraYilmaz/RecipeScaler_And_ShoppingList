@@ -10,7 +10,8 @@
 
     <h3>{{ t.ingredients_heading }}</h3>
     <ul>
-        {% for ing in scaled_ingredients %}
+        {% set display_ingredients = localized_ingredients if localized_ingredients else scaled_ingredients %}
+        {% for ing in display_ingredients %}
             <li>{{ ing.name }}: {{ ing.amount | round(2) }} {{ ing.unit }}</li>
         {% endfor %}
     </ul>
