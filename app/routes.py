@@ -4,6 +4,7 @@ from app.exceptions import InvalidServingsError, RecipeNotFoundError
 from app.services import (
     build_shopping_list,
     build_shopping_list_grouped,
+    filter_recipes_by_category,
     find_recipe_by_id,
     load_recipes,
     search_recipes_by_ingredient,
@@ -21,14 +22,18 @@ def _get_selected_items() -> list:
 @bp.route("/")
 def index():
     query = request.args.get("q", "")
+    selected_category = request.args.get("category", "all").strip().lower()
     recipes = load_recipes()
+
     filtered_recipes = search_recipes_by_ingredient(recipes, query)
+    filtered_recipes = filter_recipes_by_category(filtered_recipes, selected_category)
     selected_items = _get_selected_items()
 
     return render_template(
         "index.html",
         recipes=filtered_recipes,
         query=query,
+        selected_category=selected_category,
         selected_count=len(selected_items),
     )
 
