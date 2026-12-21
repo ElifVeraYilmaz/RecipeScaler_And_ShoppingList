@@ -2,30 +2,60 @@
 {% block content %}
     <h1>{{ t.shopping_heading }}</h1>
 
-    {% if grouped_items %}
-        <div class="shopping-groups">
-            {% for group in grouped_items %}
-                {% set group_items = group.get("items", []) if group is mapping else [] %}
-                <section class="recipe-group-card" data-recipe-id="{{ group.recipe_id }}">
-                    <h2>{{ group.recipe_name }}</h2>
-                    <ul class="shopping-list">
-                        {% for item in group_items %}
-                            <li class="shopping-item" data-key="{{ group.recipe_id }}::{{ loop.index0 }}">
-                                <label>
-                                    <input type="checkbox" class="check-box" onchange="toggleItem(this)">
-                                    <span>
-                                        {{ item.name }}: {{ item.amount }} {{ item.unit }}
-                                        {% if item.kitchen_hint %}
-                                            <small class="muted">({{ item.kitchen_hint }})</small>
-                                        {% endif %}
-                                    </span>
-                                </label>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </section>
-            {% endfor %}
-        </div>
+    {% if items or grouped_items %}
+        {% if items %}
+            <section class="recipe-group-card" data-merged-list="true">
+                <h2>
+                    {% if lang == "en" %}Consolidated Shopping List{% else %}Birleştirilmiş Alışveriş Listesi{% endif %}
+                </h2>
+                <ul class="shopping-list merged-shopping-list">
+                    {% for item in items %}
+                        <li class="shopping-item" data-key="merged::{{ item.name | lower }}::{{ item.unit | lower }}">
+                            <label>
+                                <input type="checkbox" class="check-box" onchange="toggleItem(this)">
+                                <span>
+                                    {{ item.name }}: {{ item.amount }} {{ item.unit }}
+                                    {% if item.kitchen_hint %}
+                                        <small class="muted">({{ item.kitchen_hint }})</small>
+                                    {% endif %}
+                                </span>
+                            </label>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if grouped_items %}
+            <div class="shopping-groups">
+                {% for group in grouped_items %}
+                    {% set group_items = group.get("items", []) if group is mapping else [] %}
+                    <section class="recipe-group-card" data-recipe-id="{{ group.recipe_id }}">
+                        <h2>
+                            {{ group.recipe_name }}
+                            {% if group.servings_total %}
+                                <small class="muted">({{ group.servings_total }} {{ t.servings }})</small>
+                            {% endif %}
+                        </h2>
+                        <ul class="shopping-list">
+                            {% for item in group_items %}
+                                <li class="shopping-item" data-key="{{ group.recipe_id }}::{{ item.name | lower }}::{{ item.unit | lower }}">
+                                    <label>
+                                        <input type="checkbox" class="check-box" onchange="toggleItem(this)">
+                                        <span>
+                                            {{ item.name }}: {{ item.amount }} {{ item.unit }}
+                                            {% if item.kitchen_hint %}
+                                                <small class="muted">({{ item.kitchen_hint }})</small>
+                                            {% endif %}
+                                        </span>
+                                    </label>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endfor %}
+            </div>
+        {% endif %}
 
         <div class="actions">
             <form method="post" action="{{ url_for('main.clear_shopping_list') }}">
@@ -37,26 +67,37 @@
     {% endif %}
 
     <script>
-        const STORAGE_KEY = "checkedShoppingItemsGrouped_{{ lang }}";
+        const STORAGE_KEY = "checkedShoppingItemsGrouped_v2";
 
         function toggleItem(checkbox) {
             const li = checkbox.closest(".shopping-item");
+            if (!li) return;
             li.classList.toggle("checked", checkbox.checked);
             saveCheckedState();
         }
 
         function saveCheckedState() {
             const checkedKeys = [...document.querySelectorAll(".shopping-item")]
-                .filter(li => li.querySelector(".check-box").checked)
+                .filter(li => li.querySelector(".check-box")?.checked)
                 .map(li => li.dataset.key);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedKeys));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedKeys));
+            } catch {
+                // ignore storage quota errors
+            }
         }
 
         function loadCheckedState() {
-            const saved = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+            let saved = new Set();
+            try {
+                saved = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+            } catch {
+                saved = new Set();
+            }
             document.querySelectorAll(".shopping-item").forEach(li => {
-                if (saved.has(li.dataset.key)) {
-                    li.querySelector(".check-box").checked = true;
+                const cb = li.querySelector(".check-box");
+                if (cb && saved.has(li.dataset.key)) {
+                    cb.checked = true;
                     li.classList.add("checked");
                 }
             });
