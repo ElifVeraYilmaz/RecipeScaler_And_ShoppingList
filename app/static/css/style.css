@@ -3,12 +3,27 @@
    ======================================== */
 
    body {
+    position: relative;
+    overflow-x: hidden;
     font-family: system-ui, -apple-system, sans-serif;
     margin: 0;
     background: #faf7ef;
     color: #252923;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image: url("img/Yaprak_Resmi-1.png");
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    opacity: 0.85;
 }
 
 /* Üst Bar (base.html .navbar ve eski .topbar uyumlu) */
@@ -332,7 +347,8 @@ h2 {
 }
 
 .card {
-    background: #fff;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(4px);
     border: 1px solid #e7e7e0;
     border-radius: 16px;
     padding: 20px;
@@ -400,7 +416,8 @@ h2 {
 .shopping-list {
     list-style: none;
     padding: 0;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(4px);
     border: 1px solid #e7e7e0;
     border-radius: 15px;
     overflow: hidden;
@@ -459,7 +476,8 @@ h2 {
     border: 1px solid #e5e7df;
     border-radius: 15px;
     padding: 22px;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(4px);
     box-shadow: 0 2px 8px rgba(30, 40, 30, 0.025);
 }
 
