@@ -23,15 +23,27 @@
 
                 <div class="timer-popover" id="timer-popover" role="dialog" aria-label="Custom timer duration">
                     <div class="timer-presets">
-                        <button type="button" class="preset-chip" onclick="applyTimerMinutes(5)">5 dk</button>
-                        <button type="button" class="preset-chip" onclick="applyTimerMinutes(10)">10 dk</button>
-                        <button type="button" class="preset-chip" onclick="applyTimerMinutes(15)">15 dk</button>
-                        <button type="button" class="preset-chip" onclick="applyTimerMinutes(25)">25 dk</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerDuration(5, 0)">5 dk</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerDuration(10, 0)">10 dk</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerDuration(15, 0)">15 dk</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerDuration(25, 0)">25 dk</button>
                     </div>
                     <form class="timer-custom-form" onsubmit="submitCustomTimer(event)">
-                        <input type="number" id="timer-minutes-input" min="1" max="180" value="15" aria-label="Minutes">
-                        <button type="button" class="btn btn-secondary timer-mini-btn" onclick="setCustomTimerOnly()">Ayarla</button>
-                        <button type="submit" class="btn timer-mini-btn">Başlat</button>
+                        <div class="timer-inputs-row">
+                            <label class="timer-field">
+                                <span>dk</span>
+                                <input type="number" id="timer-minutes-input" min="0" max="180" value="7" aria-label="Minutes">
+                            </label>
+                            <span class="timer-colon">:</span>
+                            <label class="timer-field">
+                                <span>sn</span>
+                                <input type="number" id="timer-seconds-input" min="0" max="59" value="20" aria-label="Seconds">
+                            </label>
+                        </div>
+                        <div class="timer-popover-actions">
+                            <button type="button" class="btn btn-secondary timer-mini-btn" onclick="setCustomTimerOnly()">Ayarla</button>
+                            <button type="submit" class="btn timer-mini-btn">Başlat</button>
+                        </div>
                     </form>
                 </div>
             </div>
@@ -80,6 +92,16 @@
             btn.setAttribute("aria-pressed", String(isRunning));
         }
 
+        function syncTimerInputs(totalSeconds) {
+            const safeTotal = Math.max(0, Number(totalSeconds) || 0);
+            const mins = Math.floor(safeTotal / 60);
+            const secs = safeTotal % 60;
+            const minInput = document.getElementById("timer-minutes-input");
+            const secInput = document.getElementById("timer-seconds-input");
+            if (minInput) minInput.value = mins;
+            if (secInput) secInput.value = secs;
+        }
+
         function playGentleChime() {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return;
@@ -106,30 +128,40 @@
             if (!pop) return;
             const next = typeof forceState === "boolean" ? forceState : !pop.classList.contains("is-open");
             pop.classList.toggle("is-open", next);
+            if (next) syncTimerInputs(timerSeconds);
         }
 
-        function applyTimerMinutes(mins, autoStart = false) {
-            const safeMins = Math.max(1, Math.min(180, Number(mins) || 15));
+        function applyTimerDuration(mins, secs = 0, autoStart = false) {
+            const safeMins = Math.max(0, Math.min(180, Math.floor(Number(mins) || 0)));
+            const safeSecs = Math.max(0, Math.min(59, Math.floor(Number(secs) || 0)));
+            const totalSeconds = safeMins * 60 + safeSecs;
+
+            if (totalSeconds <= 0) {
+                syncTimerInputs(0);
+                return;
+            }
+
             clearInterval(timerInterval);
             timerInterval = null;
-            timerSeconds = safeMins * 60;
+            timerSeconds = totalSeconds;
             updateTimerUI();
             setTimerRunningUI(false);
-            const input = document.getElementById("timer-minutes-input");
-            if (input) input.value = safeMins;
+            syncTimerInputs(timerSeconds);
             toggleTimerPopover(false);
             if (autoStart) toggleTimer();
         }
 
         function setCustomTimerOnly() {
-            const input = document.getElementById("timer-minutes-input");
-            applyTimerMinutes(input ? input.value : 15, false);
+            const minInput = document.getElementById("timer-minutes-input");
+            const secInput = document.getElementById("timer-seconds-input");
+            applyTimerDuration(minInput ? minInput.value : 0, secInput ? secInput.value : 0, false);
         }
 
         function submitCustomTimer(event) {
             event.preventDefault();
-            const input = document.getElementById("timer-minutes-input");
-            applyTimerMinutes(input ? input.value : 15, true);
+            const minInput = document.getElementById("timer-minutes-input");
+            const secInput = document.getElementById("timer-seconds-input");
+            applyTimerDuration(minInput ? minInput.value : 0, secInput ? secInput.value : 0, true);
         }
 
         function toggleTimer() {
