@@ -1,163 +1,50 @@
-body {
-    font-family: system-ui, -apple-system, sans-serif;
-    margin: 0;
-    background: #f7f6f2;
-    color: #222;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 24px;
-    background: #fff;
-    border-bottom: 1px solid #e2e0d8;
-}
-
-.topbar a {
-    text-decoration: none;
-    color: #222;
-    font-weight: 600;
-    margin-left: 14px;
-}
-
-.container {
-    max-width: 960px;
-    margin: 28px auto;
-    padding: 0 20px;
-}
-
-.search-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-.search-row input {
-    flex: 1;
-    padding: 10px 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-}
-
-.btn {
-    padding: 9px 14px;
-    border: 1px solid #2f6f4e;
-    background: #2f6f4e;
-    color: #fff;
-    border-radius: 6px;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 14px;
-}
-
-.btn-secondary {
-    background: #fff;
-    color: #2f6f4e;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 16px;
-}
-
-.card {
-    background: #fff;
-    border: 1px solid #e2e0d8;
-    border-radius: 10px;
-    padding: 16px;
-}
-
-.card h3 {
-    margin: 0 0 6px;
-}
-
-.muted {
-    color: #666;
-    font-size: 14px;
-}
-
-.actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-    flex-wrap: wrap;
-}
-
-.shopping-list {
-    list-style: none;
-    padding: 0;
-    background: #fff;
-    border: 1px solid #e2e0d8;
-    border-radius: 10px;
-}
-
-.shopping-item {
-    padding: 12px 16px;
-    border-bottom: 1px solid #eee;
-}
-
-.shopping-item:last-child {
-    border-bottom: none;
-}
-
-.shopping-item label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-}
-
-.shopping-item.checked span {
-    text-decoration: line-through;
-    opacity: 0.55;
-}
-
-.shopping-groups {
-    display: grid;
-    gap: 16px;
-}
-
-.recipe-group-card {
-    border: 1px solid #d6d9d4;
-    border-radius: 12px;
-    padding: 16px 20px;
-    background: #fff;
-}
-
-.recipe-group-card h2 {
-    margin: 0 0 12px;
-    font-size: 1.15rem;
-}
-
 /* ========================================
-   MODERN MINIMALIST THEME
-   Recipe Scaler
+   BASE & LAYOUT
    ======================================== */
 
-/* Genel görünüm */
-body {
-    background-color: #f7f6f2;
+   body {
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0;
+    background: #faf7ef;
     color: #252923;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
 }
 
-/* Üst navigasyon */
+/* Üst Bar (base.html .navbar ve eski .topbar uyumlu) */
+.navbar,
 .topbar {
-    background: rgba(255, 255, 255, 0.96);
-    padding: 17px 32px;
-    border-bottom: 1px solid #e8e8e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 32px;
+    background: rgba(252, 250, 244, 0.96);
+    border-bottom: 1px solid #ece6d8;
     position: sticky;
     top: 0;
     z-index: 100;
     backdrop-filter: blur(12px);
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.brand,
+.topbar a.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #1d4731;
+    font-weight: 750;
+    font-size: 1.15rem;
+    margin-left: 0;
 }
 
 .topbar a {
+    text-decoration: none;
     color: #292e29;
+    font-weight: 600;
+    margin-left: 14px;
     transition: color 0.2s ease;
 }
 
@@ -165,10 +52,65 @@ body {
     color: #286b50;
 }
 
-/* Ana içerik alanı */
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.nav-divider {
+    width: 1px;
+    height: 22px;
+    background: #dcd6c7;
+}
+
+.nav-timer,
+.nav-pill,
+.lang-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f3efe4;
+    border: 1px solid #e3dccb;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    color: #1c2e22;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.timer-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: #1c2e22;
+}
+
+.timer-btn.primary {
+    background: #236442;
+    color: #fff;
+}
+
+.lang-switch {
+    display: flex;
+    gap: 6px;
+}
+
+.lang-pill.active {
+    background: #236442;
+    color: #fff;
+    border-color: #236442;
+}
+
+/* Ana Kapsayıcı */
 .container {
     max-width: 1180px;
-    margin: 42px auto;
+    margin: 36px auto;
     padding: 0 24px;
 }
 
@@ -181,28 +123,41 @@ h1, h2, h3 {
 h1 {
     font-size: clamp(2rem, 4vw, 2.7rem);
     font-weight: 750;
-    margin-bottom: 24px;
+    margin: 0 0 8px;
 }
 
 h2 {
     font-weight: 700;
 }
 
-/* Arama alanı */
-.search-row {
-    gap: 12px;
-    margin-bottom: 26px;
+.hero-subtitle {
+    font-style: italic;
+    color: #2b4c39;
+    margin: 0 0 20px;
+    font-size: 1.08rem;
 }
 
-.search-row input {
+/* Arama Alanı */
+.search-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    align-items: center;
+}
+
+.search-row input,
+.search-row input[type="text"],
+.search-row input[type="number"] {
+    flex: 1;
     min-width: 0;
-    padding: 14px 17px;
+    padding: 13px 18px;
     border: 1px solid #dedfd8;
-    border-radius: 10px;
+    border-radius: 999px;
     background: #fff;
     color: #292e29;
     font-size: 15px;
     outline: none;
+    box-shadow: 0 2px 8px rgba(30, 40, 30, 0.03);
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
@@ -217,9 +172,13 @@ h2 {
     border: 1px solid #286b50;
     background: #286b50;
     color: #fff;
-    border-radius: 9px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
     font-size: 15px;
     font-weight: 600;
+    font-family: inherit;
     transition: all 0.2s ease;
 }
 
@@ -228,6 +187,11 @@ h2 {
     border-color: #20563f;
     transform: translateY(-1px);
     box-shadow: 0 4px 10px rgba(40, 107, 80, 0.15);
+}
+
+.btn-pill {
+    border-radius: 999px;
+    padding: 11px 24px;
 }
 
 .btn-secondary {
@@ -241,17 +205,65 @@ h2 {
     color: #20563f;
 }
 
-/* Tarif kartları */
-.grid {
+.btn-block {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* Kategori Hapları */
+.category-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 26px;
+}
+
+.cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #f5f0e2;
+    border: 1px solid #e4dcc8;
+    color: #23342a;
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.cat-pill.active,
+.cat-pill:hover {
+    background: #236442;
+    color: #fff;
+    border-color: #236442;
+}
+
+/* Kart Grid'i (4 Sütun) */
+.grid,
+.grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
+}
+
+@media (max-width: 1024px) {
+    .grid,
+    .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .card {
     background: #fff;
     border: 1px solid #e7e7e0;
-    border-radius: 15px;
-    padding: 22px;
-    box-shadow: 0 2px 8px rgba(30, 40, 30, 0.025);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(30, 40, 30, 0.03);
+    display: flex;
+    flex-direction: column;
     transition: transform 0.25s ease,
                 box-shadow 0.25s ease,
                 border-color 0.25s ease;
@@ -264,25 +276,55 @@ h2 {
 }
 
 .card h3 {
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 700;
-    margin-bottom: 10px;
+    margin: 0 0 8px;
+    line-height: 1.4;
 }
 
-/* Açıklama metinleri */
+.card p {
+    margin: 8px 0;
+}
+
 .muted {
     color: #777b75;
-    font-size: 15px;
+    font-size: 14.5px;
 }
 
-/* Kart içi butonlar */
+.small-meta {
+    margin-bottom: 16px;
+}
+
 .actions {
+    display: flex;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 14px;
+    flex-wrap: wrap;
 }
 
-/* Alışveriş listesi */
+.actions-stacked {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.actions form,
+.actions-stacked form {
+    display: flex;
+    margin: 0;
+    width: 100%;
+}
+
+.actions form button,
+.actions-stacked form button {
+    font-family: inherit;
+}
+
+/* Alışveriş Listesi */
 .shopping-list {
+    list-style: none;
+    padding: 0;
     background: #fff;
     border: 1px solid #e7e7e0;
     border-radius: 15px;
@@ -296,12 +338,19 @@ h2 {
     transition: background 0.2s ease;
 }
 
+.shopping-item:last-child {
+    border-bottom: none;
+}
+
 .shopping-item:hover {
     background: #f8faf7;
 }
 
 .shopping-item label {
+    display: flex;
+    align-items: center;
     gap: 12px;
+    cursor: pointer;
 }
 
 .shopping-item input[type="checkbox"] {
@@ -312,29 +361,32 @@ h2 {
 }
 
 .shopping-item.checked span {
+    text-decoration: line-through;
+    opacity: 0.55;
     color: #92978f;
 }
 
-/* Gruplanmış tarif kartları */
+/* Gruplanmış Tarif Kartları */
 .shopping-groups {
+    display: grid;
     gap: 20px;
 }
 
 .recipe-group-card {
-    background: #fff;
     border: 1px solid #e5e7df;
     border-radius: 15px;
     padding: 22px;
+    background: #fff;
     box-shadow: 0 2px 8px rgba(30, 40, 30, 0.025);
 }
 
 .recipe-group-card h2 {
     color: #286b50;
     font-size: 19px;
-    margin-bottom: 15px;
+    margin: 0 0 14px;
 }
 
-/* Form elemanları */
+/* Form elemanları & Erişilebilirlik */
 input, select, textarea {
     font-family: inherit;
 }
@@ -348,12 +400,11 @@ a:focus-visible {
     outline-offset: 3px;
 }
 
-/* Mobil uyumluluk */
+/* Mobil Uyumluluk */
 @media (max-width: 768px) {
-
+    .navbar,
     .topbar {
         padding: 14px 16px;
-        flex-wrap: wrap;
         gap: 10px;
     }
 
@@ -369,13 +420,11 @@ a:focus-visible {
 
     .search-row {
         flex-direction: column;
+        align-items: stretch;
     }
 
-    .search-row input {
-        width: auto;
-    }
-
-    .grid {
+    .grid,
+    .grid-4 {
         grid-template-columns: 1fr;
         gap: 14px;
     }
@@ -393,7 +442,6 @@ a:focus-visible {
     }
 }
 
-/* Animasyonları azaltma tercihi */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -405,18 +453,15 @@ a:focus-visible {
     }
 }
 
-
 /* ========================================
    RECIPE DETAIL PAGE
    ======================================== */
 
-/* Tarif detayındaki açıklama */
 .container > .muted {
     font-size: 16px;
     margin: 12px 0 24px;
 }
 
-/* Bölüm başlıkları */
 .container > h3 {
     font-size: 21px;
     font-weight: 700;
@@ -425,7 +470,6 @@ a:focus-visible {
     color: #286b50;
 }
 
-/* Malzeme ve tarif listeleri */
 .container > ul,
 .container > ol {
     background: #fff;
@@ -435,7 +479,6 @@ a:focus-visible {
     box-shadow: 0 2px 8px rgba(30, 40, 30, 0.025);
 }
 
-/* Liste elemanları */
 .container > ul li,
 .container > ol li {
     padding: 9px 5px;
@@ -449,7 +492,6 @@ a:focus-visible {
     border-bottom: none;
 }
 
-/* Porsiyon güncelleme formu */
 .container form.search-row {
     max-width: 480px;
     margin-top: 20px;
@@ -459,12 +501,10 @@ a:focus-visible {
     max-width: 180px;
 }
 
-/* Alışveriş listesine ekleme alanı */
 .container > form:not(.search-row) {
     margin-top: 24px;
 }
 
-/* Detay sayfası mobil görünümü */
 @media (max-width: 600px) {
     .container > ul,
     .container > ol {
