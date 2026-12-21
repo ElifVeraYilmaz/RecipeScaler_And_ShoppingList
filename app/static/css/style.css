@@ -32,12 +32,23 @@
 .topbar a.brand {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     text-decoration: none;
     color: #1d4731;
-    font-weight: 750;
-    font-size: 1.15rem;
+    font-family: "Playfair Display", "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 1.48rem;
+    letter-spacing: 0.08em;
+    line-height: 1;
     margin-left: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.brand:hover,
+.topbar a.brand:hover {
+    opacity: 0.86;
+    transform: translateY(-1px);
 }
 
 .topbar a {
