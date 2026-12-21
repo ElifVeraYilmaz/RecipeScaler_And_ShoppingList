@@ -14,6 +14,37 @@ BASE_UNIT_BY_CATEGORY = {
     "count": "adet",
 }
 
+INGREDIENT_ALIASES = {
+    "milk": "milk",
+    "süt": "milk",
+    "egg": "egg",
+    "eggs": "egg",
+    "yumurta": "egg",
+    "flour": "flour",
+    "un": "flour",
+    "sugar": "sugar",
+    "şeker": "sugar",
+    "butter": "butter",
+    "tereyağı": "butter",
+    "salt": "salt",
+    "tuz": "salt",
+    "water": "water",
+    "su": "water",
+    "olive oil": "olive_oil",
+    "zeytinyağı": "olive_oil",
+}
+
+DISPLAY_NAMES = {
+    "milk": {"tr": "Süt", "en": "Milk"},
+    "egg": {"tr": "Yumurta", "en": "Eggs"},
+    "flour": {"tr": "Un", "en": "Flour"},
+    "sugar": {"tr": "Şeker", "en": "Sugar"},
+    "butter": {"tr": "Tereyağı", "en": "Butter"},
+    "salt": {"tr": "Tuz", "en": "Salt"},
+    "water": {"tr": "Su", "en": "Water"},
+    "olive_oil": {"tr": "Zeytinyağı", "en": "Olive oil"},
+}
+
 
 def load_recipes(data_path: Path = DEFAULT_DATA_PATH) -> List[Recipe]:
     """Load recipes from JSON and convert them into Recipe domain objects."""
@@ -78,31 +109,81 @@ def filter_recipes_by_category(recipes: List[Recipe], category: str) -> List[Rec
     ]
 
 
-def build_shopping_list(
+def _canonical_ingredient_key(name: str) -> str:
+    """Normalize ingredient names across TR/EN aliases so duplicates merge."""
+    cleaned = " ".join((name or "").strip().lower().split())
+    return INGREDIENT_ALIASES.get(cleaned, cleaned)
+
+
+def _format_ingredient_name(canonical_key: str, fallback_name: str, lang: str) -> str:
+    """Return localized display name for an ingredient when known."""
+    normalized_lang = "en" if lang == "en" else "tr"
+    localized = DISPLAY_NAMES.get(canonical_key)
+    if localized:
+        return localized[normalized_lang]
+    return fallback_name.strip()
+
+
+def _accumulate_ingredients(
     selected_items: List[Dict],
-    recipes: Optional[List[Recipe]] = None,
-    lang: str = "tr",
-) -> List[Dict]:
-    """Merge scaled ingredients from selected recipes into one shopping list."""
-    recipe_pool = recipes if recipes is not None else load_recipes()
-    totals: Dict[tuple, float] = {}
+    recipe_pool: List[Recipe],
+    lang: str,
+    group_by_recipe: bool = False,
+) -> Dict:
+    """Aggregate scaled ingredients by canonical name and unit category."""
+    totals: Dict[tuple, Dict] = {}
+    groups: Dict[str, Dict] = {}
 
     for selection in selected_items:
-        recipe = find_recipe_by_id(recipe_pool, selection["recipe_id"])
+        recipe_id = selection["recipe_id"]
+        recipe = find_recipe_by_id(recipe_pool, recipe_id)
         target_servings = int(selection["servings"])
         scaled_ingredients = recipe.scale(target_servings)
 
+        if group_by_recipe:
+            recipe_title = recipe.name_en if lang == "en" else recipe.name
+            if recipe_id not in groups:
+                groups[recipe_id] = {
+                    "recipe_id": recipe_id,
+                    "recipe_name": recipe_title,
+                    "servings_total": 0,
+                    "totals": {},
+                }
+            groups[recipe_id]["servings_total"] += target_servings
+            target_totals = groups[recipe_id]["totals"]
+        else:
+            target_totals = totals
+
         for ing in scaled_ingredients:
             base_amount, category = to_base_amount(ing.amount, ing.unit)
-            key = (ing.name.strip().lower(), ing.name.strip(), category)
-            totals[key] = totals.get(key, 0.0) + base_amount
+            safe_category = category if category in BASE_UNIT_BY_CATEGORY else "count"
+            canonical_key = _canonical_ingredient_key(ing.name)
+            merge_key = (canonical_key, safe_category)
 
-    shopping_list: List[Dict] = []
-    for (_, display_name, category), total_base in totals.items():
-        base_unit = BASE_UNIT_BY_CATEGORY[category]
-        shown_amount, shown_unit = format_amount(total_base, base_unit)
+            if merge_key not in target_totals:
+                target_totals[merge_key] = {
+                    "canonical_key": canonical_key,
+                    "fallback_name": ing.name.strip(),
+                    "amount": 0.0,
+                }
+            target_totals[merge_key]["amount"] += base_amount
+
+    return {"totals": totals, "groups": groups}
+
+
+def _finalize_items(raw_totals: Dict[tuple, Dict], lang: str) -> List[Dict]:
+    """Convert accumulated base amounts into formatted shopping list entries."""
+    items: List[Dict] = []
+    for (_, safe_category), entry in raw_totals.items():
+        base_unit = BASE_UNIT_BY_CATEGORY[safe_category]
+        shown_amount, shown_unit = format_amount(entry["amount"], base_unit)
+        display_name = _format_ingredient_name(
+            entry["canonical_key"],
+            entry["fallback_name"],
+            lang=lang,
+        )
         kitchen_hint = format_kitchen_hint(display_name, shown_amount, shown_unit, lang=lang)
-        shopping_list.append(
+        items.append(
             {
                 "name": display_name,
                 "amount": shown_amount,
@@ -110,8 +191,23 @@ def build_shopping_list(
                 "kitchen_hint": kitchen_hint,
             }
         )
+    return items
 
-    return shopping_list
+
+def build_shopping_list(
+    selected_items: List[Dict],
+    recipes: Optional[List[Recipe]] = None,
+    lang: str = "tr",
+) -> List[Dict]:
+    """Merge scaled ingredients from selected recipes into one shopping list."""
+    recipe_pool = recipes if recipes is not None else load_recipes()
+    aggregated = _accumulate_ingredients(
+        selected_items=selected_items,
+        recipe_pool=recipe_pool,
+        lang=lang,
+        group_by_recipe=False,
+    )
+    return _finalize_items(aggregated["totals"], lang=lang)
 
 
 def build_shopping_list_grouped(
@@ -121,55 +217,21 @@ def build_shopping_list_grouped(
 ) -> List[Dict]:
     """Group scaled ingredients by recipe so each recipe renders in its own box."""
     recipe_pool = recipes if recipes is not None else load_recipes()
-    groups: Dict[str, Dict] = {}
-
-    for selection in selected_items:
-        recipe_id = selection["recipe_id"]
-        recipe = find_recipe_by_id(recipe_pool, recipe_id)
-        target_servings = int(selection["servings"])
-        scaled_ingredients = recipe.scale(target_servings)
-
-        recipe_title = recipe.name_en if lang == "en" else recipe.name
-
-        if recipe_id not in groups:
-            groups[recipe_id] = {
-                "recipe_id": recipe_id,
-                "recipe_name": recipe_title,
-                "servings_total": 0,
-                "totals": {},
-            }
-
-        groups[recipe_id]["servings_total"] += target_servings
-        totals = groups[recipe_id]["totals"]
-
-        for ing in scaled_ingredients:
-            base_amount, category = to_base_amount(ing.amount, ing.unit)
-            key = (ing.name.strip().lower(), ing.name.strip(), category)
-            totals[key] = totals.get(key, 0.0) + base_amount
+    aggregated = _accumulate_ingredients(
+        selected_items=selected_items,
+        recipe_pool=recipe_pool,
+        lang=lang,
+        group_by_recipe=True,
+    )
 
     grouped_list: List[Dict] = []
-    for group in groups.values():
-        items: List[Dict] = []
-        for (_, display_name, category), total_base in group["totals"].items():
-            base_unit = BASE_UNIT_BY_CATEGORY[category]
-            shown_amount, shown_unit = format_amount(total_base, base_unit)
-            items.append(
-                {
-                    "name": display_name,
-                    "amount": shown_amount,
-                    "unit": shown_unit,
-                    "kitchen_hint": format_kitchen_hint(
-                        display_name, shown_amount, shown_unit, lang=lang
-                    ),
-                }
-            )
-
+    for group in aggregated["groups"].values():
         grouped_list.append(
             {
                 "recipe_id": group["recipe_id"],
                 "recipe_name": group["recipe_name"],
                 "servings_total": group["servings_total"],
-                "items": items,
+                "items": _finalize_items(group["totals"], lang=lang),
             }
         )
 

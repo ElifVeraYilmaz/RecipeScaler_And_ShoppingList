@@ -7,7 +7,7 @@
     <title>{{ t.brand }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Playfair+Display:ital,wght@0,700;1,600;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body
@@ -22,29 +22,587 @@
         </a>
 
         <div class="nav-right">
-            <div class="nav-timer" id="nav-timer" aria-label="Kitchen timer">
+            <div class="nav-timer" id="nav-timer" aria-label="{% if lang == 'tr' %}Mutfak zamanlayıcısı{% else %}Kitchen timer{% endif %}">
                 <span class="timer-clock-icon" aria-hidden="true">⏱</span>
-                <button type="button" class="timer-time-btn" id="timer-display" onclick="toggleTimerPopover()" title="Set duration">00:15:00</button>
-                <button type="button" id="timer-toggle-btn" class="timer-btn primary" onclick="toggleTimer()" title="Start" aria-pressed="false">▶</button>
-                <button type="button" class="timer-btn" onclick="resetTimer()" title="Reset">↻</button>
+                <button type="button" class="timer-time-btn" id="timer-display" onclick="toggleTimerPopover()" title="{% if lang == 'tr' %}Süre ayarla{% else %}Set duration{% endif %}">00:15:00</button>
+                <button type="button" id="timer-toggle-btn" class="timer-btn primary" onclick="toggleTimer()" title="{{ t.timer_start_btn }}" aria-pressed="false">▶</button>
+                <button type="button" class="timer-btn" onclick="resetTimer()" title="{% if lang == 'tr' %}Sıfırla{% else %}Reset{% endif %}">↻</button>
 
-                <div class="timer-popover" id="timer-popover" role="dialog" aria-label="Custom timer duration">
+                <div class="timer-popover" id="timer-popover" role="dialog" aria-label="{% if lang == 'tr' %}Özel zamanlayıcı süresi{% else %}Custom timer duration{% endif %}">
                     <div class="timer-presets">
-                        <button type="button" class="preset-chip" onclick="applyTimerDuration(5, 0)">5 dk</button>
-                        <button type="button" class="preset-chip" onclick="applyTimerDuration(10, 0)">10 dk</button>
-                        <button type="button" class="preset-chip" onclick="applyTimerDuration(15, 0)">15 dk</button>
-                        <button type="button" class="preset-chip" onclick="applyTimerDuration(25, 0)">25 dk</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerDuration(5, 0)">5 {{ t.timer_min_short }}</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerDuration(10, 0)">10 {{ t.timer_min_short }}</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerDuration(15, 0)">15 {{ t.timer_min_short }}</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerDuration(25, 0)">25 {{ t.timer_min_short }}</button>
                     </div>
                     <form class="timer-custom-form" onsubmit="submitCustomTimer(event)">
                         <div class="timer-inputs-row">
                             <label class="timer-field">
-                                <span>dk</span>
-                                <input type="number" id="timer-minutes-input" min="0" max="180" value="7" aria-label="Minutes">
+                                <span>{{ t.timer_min_short }}</span>
+                                <input type="number" id="timer-minutes-input" min="0" max="180" value="7" aria-label="{% if lang == 'tr' %}Dakika{% else %}Minutes{% endif %}">
                             </label>
                             <span class="timer-colon">:</span>
                             <label class="timer-field">
-                                <span>sn</span>
-                                <input type="number" id="timer-seconds-input" min="0" max="59" value="20" aria-label="Seconds">
+                                <span>{{ t.timer_sec_short }}</span>
+                                <input type="number" id="timer-seconds-input" min="0" max="59" value="20" aria-label="{% if lang == 'tr' %}Saniye{% else %}Seconds{% endif %}">
                             </label>
                         </div>
                         <div class="timer-popover-actions">
+                            <button type="button" class="btn btn-secondary timer-mini-btn" onclick="setCustomTimerOnly()">{{ t.timer_set_btn }}</button>
+                            <button type="submit" class="btn timer-mini-btn">{{ t.timer_start_btn }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <span class="nav-divider"></span>
+
+            <button type="button" class="nav-pill" id="shopping-drawer-btn" onclick="openShoppingDrawer()" aria-haspopup="dialog" aria-controls="shopping-drawer">
+                <span aria-hidden="true">📖</span>
+                <span>{{ t.nav_shopping_list }} (<span id="drawer-count">{{ selected_count | default(0) }}</span>)</span>
+            </button>
+
+            <span class="nav-divider"></span>
+
+            <div class="lang-switch">
+                <a class="lang-pill {{ 'active' if lang == 'tr' else '' }}" href="{{ url_for('main.set_language', lang='tr') }}">TR</a>
+                <a class="lang-pill {{ 'active' if lang == 'en' else '' }}" href="{{ url_for('main.set_language', lang='en') }}">EN</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeShoppingDrawer()" hidden></div>
+
+    <aside class="shopping-drawer" id="shopping-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+        <div class="notebook-sheet">
+            <div class="notebook-header">
+                <div>
+                    <h2 id="drawer-title">📓 {{ t.nav_shopping_list }}</h2>
+                    <p class="notebook-subtitle">{% if lang == "tr" %}Defter notu{% else %}Kitchen notebook{% endif %}</p>
+                </div>
+                <button type="button" class="drawer-close-btn" id="drawer-close-btn" onclick="closeShoppingDrawer()" aria-label="Close">✕</button>
+            </div>
+
+            <div class="notebook-lines" id="drawer-body">
+                <p class="muted">{% if lang == "tr" %}Yükleniyor...{% else %}Loading...{% endif %}</p>
+            </div>
+
+            <div class="notebook-share-bar" id="drawer-share-bar">
+                <button type="button" class="share-chip" id="share-copy-btn" onclick="copyDrawerList()">
+                    📋 {% if lang == "tr" %}Kopyala{% else %}Copy{% endif %}
+                </button>
+                <button type="button" class="share-chip" id="share-png-btn" onclick="downloadDrawerPng()">
+                    🖼 {% if lang == "tr" %}PNG Kart{% else %}PNG Card{% endif %}
+                </button>
+                <button type="button" class="share-chip primary" id="share-wa-btn" onclick="shareDrawerWhatsApp()">
+                    💬 WhatsApp
+                </button>
+            </div>
+
+            <div class="notebook-footer" id="drawer-footer">
+                <button type="button" class="btn btn-secondary drawer-clear-btn" id="drawer-clear-btn" onclick="clearShoppingDrawer()">
+                    {% if lang == "tr" %}Listeyi Temizle{% else %}Clear List{% endif %}
+                </button>
+                <a class="drawer-full-link" href="{{ url_for('main.shopping_list') }}">
+                    {% if lang == "tr" %}Tam sayfa{% else %}Full page{% endif %} ↗
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        const APP_LANG = document.body.dataset.lang === "en" ? "en" : "tr";
+        const APP_BRAND = document.body.dataset.brand || "CUZINY";
+        const APP_SHOPPING_TITLE = document.body.dataset.navShoppingList || "Shopping List";
+
+        const UI_TEXT = APP_LANG === "tr" ? {
+            emptyDrawer: "Henüz alışveriş listesine tarif eklenmedi.",
+            loadError: "Liste yüklenemedi.",
+            cleared: "Liste temizlendi.",
+            nothingToCopy: "Paylaşılacak malzeme yok.",
+            copied: "Panoya kopyalandı.",
+            copyFailed: "Kopyalama başarısız.",
+            nothingToShare: "Paylaşılacak malzeme yok.",
+            nothingForCard: "Kart için malzeme yok.",
+            pngDownloaded: "PNG kart indirildi.",
+            itemsLabel: "kalem",
+            timerStartTitle: "Başlat",
+            timerPauseTitle: "Duraklat"
+        } : {
+            emptyDrawer: "No recipes in your shopping list yet.",
+            loadError: "Could not load list.",
+            cleared: "List cleared.",
+            nothingToCopy: "Nothing to copy.",
+            copied: "Copied to clipboard.",
+            copyFailed: "Copy failed.",
+            nothingToShare: "Nothing to share.",
+            nothingForCard: "No items for card.",
+            pngDownloaded: "PNG card downloaded.",
+            itemsLabel: "items",
+            timerStartTitle: "Start",
+            timerPauseTitle: "Pause"
+        };
+
+        const DEFAULT_TIMER_SECONDS = 15 * 60;
+        let timerSeconds = DEFAULT_TIMER_SECONDS;
+        let timerInterval = null;
+
+        function updateTimerUI() {
+            const display = document.getElementById("timer-display");
+            if (!display) return;
+            const hrs = String(Math.floor(timerSeconds / 3600)).padStart(2, "0");
+            const mins = String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, "0");
+            const secs = String(timerSeconds % 60).padStart(2, "0");
+            display.textContent = `${hrs}:${mins}:${secs}`;
+        }
+
+        function setTimerRunningUI(isRunning) {
+            const wrapper = document.getElementById("nav-timer");
+            const btn = document.getElementById("timer-toggle-btn");
+            if (!wrapper || !btn) return;
+            wrapper.classList.toggle("is-running", isRunning);
+            btn.textContent = isRunning ? "⏸" : "▶";
+            btn.title = isRunning ? UI_TEXT.timerPauseTitle : UI_TEXT.timerStartTitle;
+            btn.setAttribute("aria-pressed", String(isRunning));
+        }
+
+        function syncTimerInputs(totalSeconds) {
+            const safeTotal = Math.max(0, Number(totalSeconds) || 0);
+            const mins = Math.floor(safeTotal / 60);
+            const secs = safeTotal % 60;
+            const minInput = document.getElementById("timer-minutes-input");
+            const secInput = document.getElementById("timer-seconds-input");
+            if (minInput) minInput.value = mins;
+            if (secInput) secInput.value = secs;
+        }
+
+        function playGentleChime() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            const pattern = [
+                { freq: 659.25, offset: 0.0 },
+                { freq: 880.00, offset: 0.18 },
+                { freq: 1046.50, offset: 0.36 },
+            ];
+            const repeats = 3;
+
+            for (let r = 0; r < repeats; r++) {
+                const cycleStart = ctx.currentTime + r * 0.95;
+                pattern.forEach(({ freq, offset }) => {
+                    const start = cycleStart + offset;
+
+                    const osc = ctx.createOscillator();
+                    const overtone = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(freq, start);
+
+                    overtone.type = "sine";
+                    overtone.frequency.setValueAtTime(freq * 2, start);
+
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.35, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+
+                    const overtoneGain = ctx.createGain();
+                    overtoneGain.gain.setValueAtTime(0.12, start);
+
+                    osc.connect(gain);
+                    overtone.connect(overtoneGain);
+                    overtoneGain.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start(start);
+                    overtone.start(start);
+                    osc.stop(start + 0.6);
+                    overtone.stop(start + 0.6);
+                });
+            }
+        }
+
+        function toggleTimerPopover(forceState) {
+            const pop = document.getElementById("timer-popover");
+            if (!pop) return;
+            const next = typeof forceState === "boolean" ? forceState : !pop.classList.contains("is-open");
+            pop.classList.toggle("is-open", next);
+            if (next) syncTimerInputs(timerSeconds);
+        }
+
+        function applyTimerDuration(mins, secs = 0, autoStart = false) {
+            const safeMins = Math.max(0, Math.min(180, Math.floor(Number(mins) || 0)));
+            const safeSecs = Math.max(0, Math.min(59, Math.floor(Number(secs) || 0)));
+            const totalSeconds = safeMins * 60 + safeSecs;
+
+            if (totalSeconds <= 0) {
+                syncTimerInputs(0);
+                return;
+            }
+
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = totalSeconds;
+            updateTimerUI();
+            setTimerRunningUI(false);
+            syncTimerInputs(timerSeconds);
+            toggleTimerPopover(false);
+            if (autoStart) toggleTimer();
+        }
+
+        function setCustomTimerOnly() {
+            const minInput = document.getElementById("timer-minutes-input");
+            const secInput = document.getElementById("timer-seconds-input");
+            applyTimerDuration(minInput ? minInput.value : 0, secInput ? secInput.value : 0, false);
+        }
+
+        function submitCustomTimer(event) {
+            event.preventDefault();
+            const minInput = document.getElementById("timer-minutes-input");
+            const secInput = document.getElementById("timer-seconds-input");
+            applyTimerDuration(minInput ? minInput.value : 0, secInput ? secInput.value : 0, true);
+        }
+
+        function toggleTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                setTimerRunningUI(false);
+                return;
+            }
+
+            if (timerSeconds <= 0) {
+                timerSeconds = DEFAULT_TIMER_SECONDS;
+                updateTimerUI();
+            }
+
+            setTimerRunningUI(true);
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerUI();
+                } else {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    setTimerRunningUI(false);
+                    playGentleChime();
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = DEFAULT_TIMER_SECONDS;
+            updateTimerUI();
+            setTimerRunningUI(false);
+        }
+
+        const DRAWER_CHECK_KEY = "recipe_drawer_checked_v2";
+        let drawerLastFocused = null;
+
+        function loadCheckedMap() {
+            try {
+                return JSON.parse(localStorage.getItem(DRAWER_CHECK_KEY) || "{}");
+            } catch {
+                return {};
+            }
+        }
+
+        function saveCheckedMap(map) {
+            try {
+                localStorage.setItem(DRAWER_CHECK_KEY, JSON.stringify(map));
+            } catch {
+                // ignore storage quota errors
+            }
+        }
+
+        function buildItemKey(groupTitle, text, index) {
+            const normalized = `${groupTitle}::${text}`.toLowerCase().replace(/\s+/g, " ").trim();
+            return `${index}_${normalized}`;
+        }
+
+        function openShoppingDrawer() {
+            const drawer = document.getElementById("shopping-drawer");
+            const backdrop = document.getElementById("drawer-backdrop");
+            if (!drawer || !backdrop) return;
+            drawerLastFocused = document.activeElement;
+            document.body.style.overflow = "hidden";
+            backdrop.hidden = false;
+            requestAnimationFrame(() => {
+                backdrop.classList.add("is-open");
+                drawer.classList.add("is-open");
+                drawer.setAttribute("aria-hidden", "false");
+                const closeBtn = document.getElementById("drawer-close-btn");
+                if (closeBtn) closeBtn.focus();
+            });
+            refreshShoppingDrawer();
+        }
+
+        function closeShoppingDrawer() {
+            const drawer = document.getElementById("shopping-drawer");
+            const backdrop = document.getElementById("drawer-backdrop");
+            if (!drawer || !backdrop) return;
+            drawer.classList.remove("is-open");
+            backdrop.classList.remove("is-open");
+            drawer.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            setTimeout(() => {
+                if (!drawer.classList.contains("is-open")) {
+                    backdrop.hidden = true;
+                }
+            }, 240);
+            const fallbackBtn = document.getElementById("shopping-drawer-btn");
+            const target = drawerLastFocused && drawerLastFocused.focus ? drawerLastFocused : fallbackBtn;
+            if (target) target.focus();
+            drawerLastFocused = null;
+        }
+
+        async function refreshShoppingDrawer() {
+            const body = document.getElementById("drawer-body");
+            if (!body) return;
+
+            try {
+                const res = await fetch("{{ url_for('main.shopping_list') }}", {
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                });
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, "text/html");
+                const groupCards = Array.from(doc.querySelectorAll(".recipe-group-card"));
+                const checkedMap = loadCheckedMap();
+                const clearBtn = document.getElementById("drawer-clear-btn");
+
+                let sectionsHtml = "";
+                let totalItems = 0;
+
+                if (groupCards.length) {
+                    sectionsHtml = groupCards.map((card, gIdx) => {
+                        const groupTitle = (card.querySelector("h2")?.textContent || "").replace(/\s+/g, " ").trim();
+                        const rows = Array.from(card.querySelectorAll("li, .shopping-item")).map((el, iIdx) => {
+                            const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+                            const key = buildItemKey(groupTitle, text, `${gIdx}_${iIdx}`);
+                            const isChecked = Boolean(checkedMap[key]);
+                            totalItems++;
+                            return `
+                                <label class="notebook-row ${isChecked ? "is-checked" : ""}">
+                                    <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleDrawerItem('${encodeURIComponent(key)}', this.checked)">
+                                    <span class="notebook-row-text">${escapeHtml(text)}</span>
+                                </label>
+                            `;
+                        }).join("");
+
+                        return `
+                            <section class="notebook-group">
+                                ${groupTitle ? `<h3 class="notebook-group-title">${escapeHtml(groupTitle)}</h3>` : ""}
+                                <div class="notebook-lines-list">${rows}</div>
+                            </section>
+                        `;
+                    }).join("");
+                } else {
+                    const items = Array.from(doc.querySelectorAll(".shopping-item, li[data-ingredient]"));
+                    totalItems = items.length;
+                    sectionsHtml = items.map((el, idx) => {
+                        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+                        const key = buildItemKey("", text, idx);
+                        const isChecked = Boolean(checkedMap[key]);
+                        return `
+                            <label class="notebook-row ${isChecked ? "is-checked" : ""}">
+                                <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleDrawerItem('${encodeURIComponent(key)}', this.checked)">
+                                <span class="notebook-row-text">${escapeHtml(text)}</span>
+                            </label>
+                        `;
+                    }).join("");
+                }
+
+                if (!totalItems) {
+                    body.innerHTML = `<div class="notebook-empty">${escapeHtml(UI_TEXT.emptyDrawer)}</div>`;
+                    if (clearBtn) clearBtn.disabled = true;
+                } else {
+                    body.innerHTML = `<div class="notebook-groups">${sectionsHtml}</div>`;
+                    if (clearBtn) clearBtn.disabled = false;
+                }
+
+                const countEl = document.getElementById("drawer-count");
+                if (countEl) countEl.textContent = String(totalItems);
+            } catch {
+                body.innerHTML = `<div class="notebook-empty">${escapeHtml(UI_TEXT.loadError)}</div>`;
+            }
+        }
+
+        function toggleDrawerItem(encodedKey, isChecked) {
+            const key = decodeURIComponent(encodedKey);
+            const map = loadCheckedMap();
+            map[key] = Boolean(isChecked);
+            saveCheckedMap(map);
+            refreshShoppingDrawer();
+        }
+
+        async function clearShoppingDrawer() {
+            const clearBtn = document.getElementById("drawer-clear-btn");
+            if (clearBtn) clearBtn.disabled = true;
+
+            try {
+                const res = await fetch("{{ url_for('main.clear_shopping_list') }}", {
+                    method: "POST",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "Accept": "application/json"
+                    }
+                });
+                if (!res.ok) throw new Error("clear failed");
+            } catch {
+                // Ağ hatasında bile yerel durumu sıfırlayalım
+            }
+
+            saveCheckedMap({});
+            const body = document.getElementById("drawer-body");
+            if (body) {
+                body.innerHTML = `<div class="notebook-empty">${escapeHtml(UI_TEXT.cleared)}</div>`;
+            }
+            const countEl = document.getElementById("drawer-count");
+            if (countEl) countEl.textContent = "0";
+        }
+
+        function collectDrawerItems() {
+            const body = document.getElementById("drawer-body");
+            if (!body) return [];
+            return Array.from(body.querySelectorAll(".notebook-row")).map((row) => {
+                const text = (row.querySelector(".notebook-row-text")?.textContent || "").trim();
+                const checked = Boolean(row.querySelector('input[type="checkbox"]')?.checked);
+                return { text, checked };
+            }).filter((item) => item.text);
+        }
+
+        function formatDrawerShareText() {
+            const items = collectDrawerItems();
+            const title = document.getElementById("drawer-title")?.textContent?.trim() || APP_SHOPPING_TITLE;
+            if (!items.length) return "";
+            const lines = items.map((item) => `${item.checked ? "☑" : "☐"} ${item.text}`);
+            return `${title}\n${lines.join("\n")}`;
+        }
+
+        function showDrawerNotice(message) {
+            const bar = document.getElementById("drawer-share-bar");
+            if (!bar) return;
+            let notice = document.getElementById("drawer-share-notice");
+            if (!notice) {
+                notice = document.createElement("div");
+                notice.id = "drawer-share-notice";
+                notice.className = "drawer-share-notice";
+                bar.insertAdjacentElement("beforebegin", notice);
+            }
+            notice.textContent = message;
+            clearTimeout(notice._timer);
+            notice._timer = setTimeout(() => notice.remove(), 2400);
+        }
+
+        async function copyDrawerList() {
+            const text = formatDrawerShareText();
+            if (!text) {
+                showDrawerNotice(UI_TEXT.nothingToCopy);
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(text);
+                showDrawerNotice(UI_TEXT.copied);
+            } catch {
+                showDrawerNotice(UI_TEXT.copyFailed);
+            }
+        }
+
+        function shareDrawerWhatsApp() {
+            const text = formatDrawerShareText();
+            if (!text) {
+                showDrawerNotice(UI_TEXT.nothingToShare);
+                return;
+            }
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        function downloadDrawerPng() {
+            const items = collectDrawerItems();
+            if (!items.length) {
+                showDrawerNotice(UI_TEXT.nothingForCard);
+                return;
+            }
+
+            const lineHeight = 38;
+            const headerHeight = 120;
+            const footerHeight = 64;
+            const width = 680;
+            const height = headerHeight + items.length * lineHeight + footerHeight;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = "#fcfaf2";
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = "rgba(196, 98, 92, 0.28)";
+            ctx.fillRect(68, 0, 3, height);
+
+            ctx.fillStyle = "#1d4731";
+            ctx.font = "700 28px system-ui, -apple-system, sans-serif";
+            ctx.fillText(`📓 ${APP_SHOPPING_TITLE}`, 92, 62);
+
+            ctx.fillStyle = "#6b766d";
+            ctx.font = "italic 16px system-ui, -apple-system, sans-serif";
+            ctx.fillText(APP_BRAND, 92, 92);
+
+            items.forEach((item, idx) => {
+                const y = headerHeight + idx * lineHeight;
+                ctx.strokeStyle = "rgba(35, 100, 66, 0.14)";
+                ctx.beginPath();
+                ctx.moveTo(68, y + 26);
+                ctx.lineTo(width - 36, y + 26);
+                ctx.stroke();
+
+                const prefix = item.checked ? "☑ " : "☐ ";
+                ctx.fillStyle = item.checked ? "#8a918b" : "#252923";
+                ctx.font = "500 20px system-ui, -apple-system, sans-serif";
+                const label = `${prefix}${item.text}`.slice(0, 56);
+                ctx.fillText(label, 92, y + 16);
+            });
+
+            ctx.fillStyle = "#5d6a62";
+            ctx.font = "600 14px system-ui, -apple-system, sans-serif";
+            ctx.fillText(`${items.length} ${UI_TEXT.itemsLabel}`, 92, height - 24);
+
+            const link = document.createElement("a");
+            link.download = "shopping-list-note.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            showDrawerNotice(UI_TEXT.pngDownloaded);
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;");
+        }
+
+        document.addEventListener("click", (e) => {
+            const wrapper = document.getElementById("nav-timer");
+            if (wrapper && !wrapper.contains(e.target)) {
+                toggleTimerPopover(false);
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            const drawer = document.getElementById("shopping-drawer");
+            if (e.key === "Escape" && drawer && drawer.classList.contains("is-open")) {
+                closeShoppingDrawer();
+            }
+        });
+    </script>
+</body>
+</html>

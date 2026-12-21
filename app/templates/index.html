@@ -6,14 +6,36 @@
         {{ 'Find your next favorite recipe!' if lang == 'en' else 'Bir sonraki favori tarifini keşfet!' }}
     </p>
 
-    <form class="search-row" method="get" action="{{ url_for('main.index') }}">
-        <input type="text" name="q" value="{{ query }}" placeholder="{{ t.search_placeholder }}">
-        <input type="hidden" name="category" value="{{ selected_category | default('all') }}">
+    {% set active_cat = selected_category or 'all' %}
+    {% set current_q = query or '' %}
+
+    <form
+        class="search-row"
+        id="multi-search-form"
+        method="get"
+        action="{{ url_for('main.index') }}"
+        data-initial-query="{{ current_q }}"
+        data-remove-aria="{{ t.chip_remove_aria or ('Remove ingredient' if lang == 'en' else 'Malzemeyi kaldır') }}"
+    >
+        <input
+            type="text"
+            id="ingredient-input"
+            value=""
+            placeholder="{{ t.search_placeholder }}"
+            autocomplete="off"
+        >
+        <input type="hidden" name="q" id="ingredients-hidden-q" value="{{ current_q }}">
+        <input type="hidden" name="category" value="{{ active_cat }}">
+        <button class="btn btn-secondary btn-pill" type="button" id="add-ingredient-btn">
+            {{ '+ Add' if lang == 'en' else '+ Ekle' }}
+        </button>
         <button class="btn btn-pill" type="submit">{{ t.search_btn }}</button>
-        {% if query %}
-            <a class="btn btn-secondary btn-pill" href="{{ url_for('main.index', category=selected_category | default('all')) }}">{{ t.reset_btn }}</a>
+        {% if current_q %}
+            <a class="btn btn-secondary btn-pill" href="{{ url_for('main.index', category=active_cat) }}">{{ t.reset_btn }}</a>
         {% endif %}
     </form>
+
+    <div class="ingredient-chips-bar" id="ingredient-chips-bar" aria-live="polite"></div>
 
     {% set categories = [
         ('all', 'All' if lang == 'en' else 'Tümü', '★'),
@@ -25,8 +47,8 @@
     ] %}
     <div class="category-bar">
         {% for cat_key, cat_label, cat_icon in categories %}
-            <a class="cat-pill {{ 'active' if (selected_category | default('all')) == cat_key else '' }}"
-               href="{{ url_for('main.index', q=query, category=cat_key) }}">
+            <a class="cat-pill {{ 'active' if active_cat == cat_key else '' }}"
+               href="{{ url_for('main.index', q=current_q, category=cat_key) }}">
                 <span class="cat-icon" aria-hidden="true">{{ cat_icon }}</span>
                 <span>{{ cat_label }}</span>
             </a>
@@ -53,4 +75,101 @@
         <p class="muted">{{ t.no_recipes }}</p>
     {% endfor %}
 </div>
+
+<script>
+    (function () {
+        const form = document.getElementById("multi-search-form");
+        const input = document.getElementById("ingredient-input");
+        const hiddenQ = document.getElementById("ingredients-hidden-q");
+        const addBtn = document.getElementById("add-ingredient-btn");
+        const chipsBar = document.getElementById("ingredient-chips-bar");
+
+        if (!form || !input || !hiddenQ || !chipsBar) return;
+
+        const removeAriaLabel = form.dataset.removeAria || "Remove ingredient";
+        const seedQuery = hiddenQ.value || form.dataset.initialQuery || "";
+
+        let ingredients = seedQuery
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+        function syncHidden() {
+            hiddenQ.value = ingredients.join(", ");
+        }
+
+        function renderChips() {
+            chipsBar.innerHTML = "";
+            ingredients.forEach((item, idx) => {
+                const chip = document.createElement("span");
+                chip.className = "ingredient-chip";
+
+                const label = document.createElement("span");
+                label.textContent = item;
+
+                const removeBtn = document.createElement("button");
+                removeBtn.type = "button";
+                removeBtn.className = "ingredient-chip-remove";
+                removeBtn.setAttribute("aria-label", `${removeAriaLabel}: ${item}`);
+                removeBtn.textContent = "×";
+                removeBtn.addEventListener("click", () => {
+                    ingredients.splice(idx, 1);
+                    syncHidden();
+                    renderChips();
+                });
+
+                chip.appendChild(label);
+                chip.appendChild(removeBtn);
+                chipsBar.appendChild(chip);
+            });
+            chipsBar.style.display = ingredients.length ? "flex" : "none";
+        }
+
+        function addFromInput(rawValue) {
+            const parts = String(rawValue || "")
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean);
+            if (!parts.length) return false;
+
+            const existingLower = new Set(ingredients.map((x) => x.toLowerCase()));
+            parts.forEach((p) => {
+                const key = p.toLowerCase();
+                if (!existingLower.has(key)) {
+                    ingredients.push(p);
+                    existingLower.add(key);
+                }
+            });
+            syncHidden();
+            renderChips();
+            input.value = "";
+            return true;
+        }
+
+        if (addBtn) {
+            addBtn.addEventListener("click", () => {
+                addFromInput(input.value);
+                input.focus();
+            });
+        }
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === ",") {
+                e.preventDefault();
+                addFromInput(input.value);
+            } else if (e.key === "Backspace" && !input.value && ingredients.length) {
+                ingredients.pop();
+                syncHidden();
+                renderChips();
+            }
+        });
+
+        form.addEventListener("submit", () => {
+            addFromInput(input.value);
+            syncHidden();
+        });
+
+        renderChips();
+    })();
+</script>
 {% endblock %}
