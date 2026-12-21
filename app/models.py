@@ -60,6 +60,7 @@ class Recipe:
     servings: int
     ingredients: List[Ingredient] = field(default_factory=list)
     steps: List[str] = field(default_factory=list)
+    steps_en: List[str] = field(default_factory=list)
     category: str = "other"
 
     def scale(self, target_servings: int) -> List[Ingredient]:
