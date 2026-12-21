@@ -1,96 +1,112 @@
 {% extends "base.html" %}
 {% block content %}
-    <h1>{{ t.shopping_heading }}</h1>
+    <div id="shoppingListApp" data-lang="{{ lang }}">
+        <h1>{{ t.shopping_heading }}</h1>
 
-    {% set unit_map = {
-        "adet": "pcs" if lang == "en" else "adet",
-        "pcs": "pcs" if lang == "en" else "adet",
-        "g": "g",
-        "kg": "kg",
-        "ml": "ml",
-        "l": "l"
-    } %}
+        {% set unit_map = {
+            "adet": "pcs" if lang == "en" else "adet",
+            "pcs": "pcs" if lang == "en" else "adet",
+            "g": "g",
+            "kg": "kg",
+            "ml": "ml",
+            "l": "l"
+        } %}
 
-    {% if items or grouped_items %}
-        {% if items %}
-            <section class="recipe-group-card" data-merged-list="true">
-                <h2>
-                    {% if lang == "en" %}Consolidated Shopping List{% else %}Birleştirilmiş Alışveriş Listesi{% endif %}
-                </h2>
-                <ul class="shopping-list merged-shopping-list">
-                    {% for item in items %}
-                        {% set raw_unit = (item.unit or '') | lower | trim %}
-                        {% set canon_unit = 'adet' if raw_unit in ['adet', 'pcs'] else raw_unit %}
-                        {% set display_unit = unit_map.get(raw_unit, item.unit) %}
-                        {% set item_name = (item.name or '') | lower | trim %}
-                        {% set merge_key = item_name ~ '::' ~ canon_unit %}
-                        <li class="shopping-item"
-                            data-key="merged::{{ merge_key }}"
-                            data-merge-key="{{ merge_key }}">
-                            <label>
-                                <input type="checkbox" class="check-box" onchange="toggleItem(this)">
-                                <span>
-                                    {{ item.name }}: {{ item.amount }} {{ display_unit }}
-                                    {% if item.kitchen_hint %}
-                                        <small class="muted">({{ item.kitchen_hint }})</small>
-                                    {% endif %}
-                                </span>
-                            </label>
-                        </li>
+        {% if items or grouped_items %}
+            {% if items %}
+                <section class="recipe-group-card" data-merged-list="true">
+                    <h2>
+                        {% if lang == "en" %}Consolidated Shopping List{% else %}Birleştirilmiş Alışveriş Listesi{% endif %}
+                    </h2>
+                    <ul class="shopping-list merged-shopping-list">
+                        {% for item in items %}
+                            {% set raw_unit = (item.unit or '') | lower | trim %}
+                            {% set canon_unit = 'adet' if raw_unit in ['adet', 'pcs'] else raw_unit %}
+                            {% set display_unit = unit_map.get(raw_unit, item.unit) %}
+                            {% set item_name = (item.name or '') | lower | trim %}
+                            {% set merge_key = item_name ~ '::' ~ canon_unit %}
+                            <li class="shopping-item"
+                                data-scope="merged"
+                                data-amount="{{ item.amount }}"
+                                data-unit="{{ display_unit }}"
+                                data-key="merged::{{ merge_key }}"
+                                data-merge-key="{{ merge_key }}">
+                                <label>
+                                    <input type="checkbox" class="check-box" onchange="toggleItem(this)">
+                                    <span>
+                                        <span class="item-main-text">{{ item.name }}: {{ item.amount }} {{ display_unit }}</span>
+                                        <small class="muted remaining-badge" style="display:none;"></small>
+                                        {% if item.kitchen_hint %}
+                                            <small class="muted">({{ item.kitchen_hint }})</small>
+                                        {% endif %}
+                                    </span>
+                                </label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+
+            {% if grouped_items %}
+                <div class="shopping-groups">
+                    {% for group in grouped_items %}
+                        {% set group_items = group.get("items", []) if group is mapping else [] %}
+                        <section class="recipe-group-card" data-recipe-id="{{ group.recipe_id }}">
+                            <h2>
+                                {{ group.recipe_name }}
+                                {% if group.servings_total %}
+                                    <small class="muted">({{ group.servings_total }} {{ t.servings }})</small>
+                                {% endif %}
+                            </h2>
+                            <ul class="shopping-list">
+                                {% for item in group_items %}
+                                    {% set raw_unit = (item.unit or '') | lower | trim %}
+                                    {% set canon_unit = 'adet' if raw_unit in ['adet', 'pcs'] else raw_unit %}
+                                    {% set display_unit = unit_map.get(raw_unit, item.unit) %}
+                                    {% set item_name = (item.name or '') | lower | trim %}
+                                    {% set merge_key = item_name ~ '::' ~ canon_unit %}
+                                    <li class="shopping-item"
+                                        data-scope="recipe"
+                                        data-amount="{{ item.amount }}"
+                                        data-unit="{{ display_unit }}"
+                                        data-key="{{ group.recipe_id }}::{{ merge_key }}"
+                                        data-merge-key="{{ merge_key }}">
+                                        <label>
+                                            <input type="checkbox" class="check-box" onchange="toggleItem(this)">
+                                            <span>
+                                                <span class="item-main-text">{{ item.name }}: {{ item.amount }} {{ display_unit }}</span>
+                                                {% if item.kitchen_hint %}
+                                                    <small class="muted">({{ item.kitchen_hint }})</small>
+                                                {% endif %}
+                                            </span>
+                                        </label>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </section>
                     {% endfor %}
-                </ul>
-            </section>
-        {% endif %}
+                </div>
+            {% endif %}
 
-        {% if grouped_items %}
-            <div class="shopping-groups">
-                {% for group in grouped_items %}
-                    {% set group_items = group.get("items", []) if group is mapping else [] %}
-                    <section class="recipe-group-card" data-recipe-id="{{ group.recipe_id }}">
-                        <h2>
-                            {{ group.recipe_name }}
-                            {% if group.servings_total %}
-                                <small class="muted">({{ group.servings_total }} {{ t.servings }})</small>
-                            {% endif %}
-                        </h2>
-                        <ul class="shopping-list">
-                            {% for item in group_items %}
-                                {% set raw_unit = (item.unit or '') | lower | trim %}
-                                {% set canon_unit = 'adet' if raw_unit in ['adet', 'pcs'] else raw_unit %}
-                                {% set display_unit = unit_map.get(raw_unit, item.unit) %}
-                                {% set item_name = (item.name or '') | lower | trim %}
-                                {% set merge_key = item_name ~ '::' ~ canon_unit %}
-                                <li class="shopping-item"
-                                    data-key="{{ group.recipe_id }}::{{ merge_key }}"
-                                    data-merge-key="{{ merge_key }}">
-                                    <label>
-                                        <input type="checkbox" class="check-box" onchange="toggleItem(this)">
-                                        <span>
-                                            {{ item.name }}: {{ item.amount }} {{ display_unit }}
-                                            {% if item.kitchen_hint %}
-                                                <small class="muted">({{ item.kitchen_hint }})</small>
-                                            {% endif %}
-                                        </span>
-                                    </label>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </section>
-                {% endfor %}
+            <div class="actions">
+                <form method="post" action="{{ url_for('main.clear_shopping_list') }}">
+                    <button class="btn btn-secondary" type="submit">{{ t.clear_list_btn }}</button>
+                </form>
             </div>
+        {% else %}
+            <p class="muted">{{ t.empty_list }}</p>
         {% endif %}
-
-        <div class="actions">
-            <form method="post" action="{{ url_for('main.clear_shopping_list') }}">
-                <button class="btn btn-secondary" type="submit">{{ t.clear_list_btn }}</button>
-            </form>
-        </div>
-    {% else %}
-        <p class="muted">{{ t.empty_list }}</p>
-    {% endif %}
+    </div>
 
     <script>
         const STORAGE_KEY = "checkedShoppingItemsGrouped_v3";
+        const ROOT_EL = document.getElementById("shoppingListApp");
+        const IS_EN = ((ROOT_EL && ROOT_EL.dataset.lang) || document.documentElement.lang || "tr") === "en";
+
+        function formatAmount(val) {
+            const rounded = Math.round(val * 100) / 100;
+            return Number.isInteger(rounded) ? rounded.toFixed(1) : String(rounded);
+        }
 
         function setItemVisualState(li, checked) {
             li.classList.toggle("checked", checked);
@@ -100,37 +116,99 @@
             }
         }
 
+        function recomputeAllMergedStates() {
+            const mergedItems = Array.from(document.querySelectorAll('.shopping-item[data-scope="merged"]'));
+            const recipeItems = Array.from(document.querySelectorAll('.shopping-item[data-scope="recipe"]'));
+
+            mergedItems.forEach((mergedLi) => {
+                const mergeKey = mergedLi.dataset.mergeKey;
+                const totalAmount = parseFloat(mergedLi.dataset.amount || "0") || 0;
+                const unit = mergedLi.dataset.unit || "";
+                const badge = mergedLi.querySelector(".remaining-badge");
+                const mergedCb = mergedLi.querySelector(".check-box");
+                const mergedChecked = Boolean(mergedCb && mergedCb.checked);
+
+                const matchingRecipeItems = recipeItems.filter((li) => li.dataset.mergeKey === mergeKey);
+
+                if (mergedChecked) {
+                    matchingRecipeItems.forEach((li) => setItemVisualState(li, true));
+                    if (badge) {
+                        badge.style.display = "none";
+                        badge.textContent = "";
+                    }
+                    return;
+                }
+
+                const checkedRecipeSum = matchingRecipeItems.reduce((sum, li) => {
+                    const cb = li.querySelector(".check-box");
+                    const isChecked = Boolean(cb && cb.checked);
+                    const amt = parseFloat(li.dataset.amount || "0") || 0;
+                    return isChecked ? sum + amt : sum;
+                }, 0);
+
+                const remaining = Math.max(0, totalAmount - checkedRecipeSum);
+
+                if (checkedRecipeSum > 0 && remaining > 0) {
+                    setItemVisualState(mergedLi, false);
+                    if (badge) {
+                        const label = IS_EN ? "remaining" : "kalan";
+                        badge.textContent = `(${label}: ${formatAmount(remaining)} ${unit})`;
+                        badge.style.display = "inline";
+                    }
+                } else if (totalAmount > 0 && remaining === 0 && matchingRecipeItems.length > 0) {
+                    setItemVisualState(mergedLi, true);
+                    if (badge) {
+                        badge.style.display = "none";
+                        badge.textContent = "";
+                    }
+                } else {
+                    setItemVisualState(mergedLi, false);
+                    if (badge) {
+                        badge.style.display = "none";
+                        badge.textContent = "";
+                    }
+                }
+            });
+        }
+
         function toggleItem(checkbox) {
             const sourceLi = checkbox.closest(".shopping-item");
             if (!sourceLi) return;
 
             const checked = checkbox.checked;
+            const scope = sourceLi.dataset.scope;
             const mergeKey = sourceLi.dataset.mergeKey;
 
-            if (mergeKey) {
-                document.querySelectorAll(".shopping-item").forEach(li => {
+            setItemVisualState(sourceLi, checked);
+
+            if (scope === "merged" && mergeKey) {
+                document.querySelectorAll('.shopping-item[data-scope="recipe"]').forEach((li) => {
                     if (li.dataset.mergeKey === mergeKey) {
                         setItemVisualState(li, checked);
                     }
                 });
-            } else {
-                setItemVisualState(sourceLi, checked);
             }
 
+            recomputeAllMergedStates();
             saveCheckedState();
         }
 
         function saveCheckedState() {
             const checkedKeys = new Set();
-            document.querySelectorAll(".shopping-item").forEach(li => {
-                if (li.querySelector(".check-box")?.checked) {
+            document.querySelectorAll(".shopping-item").forEach((li) => {
+                const cb = li.querySelector(".check-box");
+                if (cb && cb.checked) {
                     if (li.dataset.key) checkedKeys.add(li.dataset.key);
-                    if (li.dataset.mergeKey) checkedKeys.add(`merge::${li.dataset.mergeKey}`);
+                    if (li.dataset.scope === "merged" && li.dataset.mergeKey) {
+                        checkedKeys.add(`merge::${li.dataset.mergeKey}`);
+                    }
                 }
             });
+            const payload = JSON.stringify(Array.from(checkedKeys));
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify([...checkedKeys]));
-            } catch {
+                localStorage.setItem(STORAGE_KEY, payload);
+                window.dispatchEvent(new CustomEvent("cuziny:shopping-state-updated", { detail: payload }));
+            } catch (_err) {
                 // ignore storage quota errors
             }
         }
@@ -138,20 +216,29 @@
         function loadCheckedState() {
             let saved = new Set();
             try {
-                saved = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
-            } catch {
+                const raw = localStorage.getItem(STORAGE_KEY) || "[]";
+                saved = new Set(JSON.parse(raw));
+            } catch (_err) {
                 saved = new Set();
             }
 
-            document.querySelectorAll(".shopping-item").forEach(li => {
-                const keyHit = li.dataset.key && saved.has(li.dataset.key);
-                const mergeHit = li.dataset.mergeKey && saved.has(`merge::${li.dataset.mergeKey}`);
-                if (keyHit || mergeHit) {
-                    setItemVisualState(li, true);
-                }
+            document.querySelectorAll(".shopping-item").forEach((li) => {
+                const keyHit = Boolean(li.dataset.key && saved.has(li.dataset.key));
+                const mergeHit = Boolean(
+                    li.dataset.scope === "merged" &&
+                    li.dataset.mergeKey &&
+                    saved.has(`merge::${li.dataset.mergeKey}`)
+                );
+                setItemVisualState(li, keyHit || mergeHit);
             });
+
+            recomputeAllMergedStates();
         }
 
         document.addEventListener("DOMContentLoaded", loadCheckedState);
+        window.addEventListener("storage", (e) => {
+            if (e.key === STORAGE_KEY) loadCheckedState();
+        });
+        window.addEventListener("cuziny:shopping-state-updated", loadCheckedState);
     </script>
 {% endblock %}

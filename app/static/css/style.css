@@ -435,10 +435,18 @@ h2 {
     cursor: pointer;
 }
 
+.shopping-item.checked .item-main-text,
 .shopping-item.checked span {
     text-decoration: line-through;
     opacity: 0.55;
     color: #92978f;
+}
+
+.remaining-badge {
+    margin-left: 6px;
+    color: #236442;
+    font-weight: 600;
+    text-decoration: none;
 }
 
 /* Gruplanmış Tarif Kartları */

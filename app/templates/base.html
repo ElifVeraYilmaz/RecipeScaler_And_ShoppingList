@@ -130,6 +130,7 @@
             nothingForCard: "Kart için malzeme yok.",
             pngDownloaded: "PNG kart indirildi.",
             itemsLabel: "kalem",
+            remainingLabel: "kalan",
             timerStartTitle: "Başlat",
             timerPauseTitle: "Duraklat"
         } : {
@@ -143,6 +144,7 @@
             nothingForCard: "No items for card.",
             pngDownloaded: "PNG card downloaded.",
             itemsLabel: "items",
+            remainingLabel: "remaining",
             timerStartTitle: "Start",
             timerPauseTitle: "Pause"
         };
@@ -302,28 +304,32 @@
             setTimerRunningUI(false);
         }
 
-        const DRAWER_CHECK_KEY = "recipe_drawer_checked_v2";
+        const SHARED_STORAGE_KEY = "checkedShoppingItemsGrouped_v3";
         let drawerLastFocused = null;
+        let drawerRowsCache = [];
 
-        function loadCheckedMap() {
+        function loadSharedCheckedSet() {
             try {
-                return JSON.parse(localStorage.getItem(DRAWER_CHECK_KEY) || "{}");
+                const raw = JSON.parse(localStorage.getItem(SHARED_STORAGE_KEY) || "[]");
+                return new Set(Array.isArray(raw) ? raw : []);
             } catch {
-                return {};
+                return new Set();
             }
         }
 
-        function saveCheckedMap(map) {
+        function saveSharedCheckedSet(set) {
+            const list = Array.from(set);
             try {
-                localStorage.setItem(DRAWER_CHECK_KEY, JSON.stringify(map));
+                localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(list));
+                window.dispatchEvent(new CustomEvent("cuziny:shopping-state-updated", { detail: JSON.stringify(list) }));
             } catch {
                 // ignore storage quota errors
             }
         }
 
-        function buildItemKey(groupTitle, text, index) {
-            const normalized = `${groupTitle}::${text}`.toLowerCase().replace(/\s+/g, " ").trim();
-            return `${index}_${normalized}`;
+        function formatDrawerAmount(val) {
+            const rounded = Math.round(val * 100) / 100;
+            return Number.isInteger(rounded) ? rounded.toFixed(1) : String(rounded);
         }
 
         function openShoppingDrawer() {
@@ -362,6 +368,87 @@
             drawerLastFocused = null;
         }
 
+        function renderDrawerFromCache() {
+            const body = document.getElementById("drawer-body");
+            const clearBtn = document.getElementById("drawer-clear-btn");
+            if (!body) return;
+
+            if (!drawerRowsCache.length) {
+                body.innerHTML = `<div class="notebook-empty">${escapeHtml(UI_TEXT.emptyDrawer)}</div>`;
+                if (clearBtn) clearBtn.disabled = true;
+                return;
+            }
+
+            const savedSet = loadSharedCheckedSet();
+            const mergedRows = drawerRowsCache.filter((r) => r.scope === "merged");
+            const recipeRows = drawerRowsCache.filter((r) => r.scope === "recipe");
+
+            const mergedCheckedKeys = new Set();
+            mergedRows.forEach((r) => {
+                const isChecked = savedSet.has(r.key) || (r.mergeKey && savedSet.has(`merge::${r.mergeKey}`));
+                if (isChecked && r.mergeKey) mergedCheckedKeys.add(r.mergeKey);
+            });
+
+            const checkedRecipeSums = new Map();
+            recipeRows.forEach((r) => {
+                const isChecked = savedSet.has(r.key) || (r.mergeKey && mergedCheckedKeys.has(r.mergeKey));
+                if (isChecked && r.mergeKey) {
+                    checkedRecipeSums.set(r.mergeKey, (checkedRecipeSums.get(r.mergeKey) || 0) + r.amount);
+                }
+            });
+
+            const groupMap = new Map();
+            drawerRowsCache.forEach((row) => {
+                const gKey = `${row.scope}::${row.groupTitle}`;
+                if (!groupMap.has(gKey)) {
+                    groupMap.set(gKey, { title: row.groupTitle, rows: [] });
+                }
+                groupMap.get(gKey).rows.push(row);
+            });
+
+            const sectionsHtml = Array.from(groupMap.values()).map((group) => {
+                const rowsHtml = group.rows.map((row) => {
+                    const directChecked = savedSet.has(row.key);
+                    const mergedHit = row.mergeKey && mergedCheckedKeys.has(row.mergeKey);
+
+                    let checked = directChecked || (row.scope === "recipe" && mergedHit);
+                    let remainingText = "";
+
+                    if (row.scope === "merged") {
+                        const checkedSum = checkedRecipeSums.get(row.mergeKey) || 0;
+                        const remaining = Math.max(0, row.amount - checkedSum);
+                        if (directChecked) {
+                            checked = true;
+                        } else if (checkedSum > 0 && remaining > 0) {
+                            checked = false;
+                            remainingText = ` (${UI_TEXT.remainingLabel}: ${formatDrawerAmount(remaining)} ${row.unit})`;
+                        } else if (row.amount > 0 && remaining === 0 && recipeRows.some((rr) => rr.mergeKey === row.mergeKey)) {
+                            checked = true;
+                        }
+                    }
+
+                    return `
+                        <label class="notebook-row ${checked ? "is-checked" : ""}">
+                            <input type="checkbox"
+                                ${checked ? "checked" : ""}
+                                onchange="toggleDrawerItem('${encodeURIComponent(row.key)}', '${encodeURIComponent(row.scope)}', '${encodeURIComponent(row.mergeKey)}', this.checked)">
+                            <span class="notebook-row-text">${escapeHtml(row.text)}${escapeHtml(remainingText)}</span>
+                        </label>
+                    `;
+                }).join("");
+
+                return `
+                    <section class="notebook-group">
+                        ${group.title ? `<h3 class="notebook-group-title">${escapeHtml(group.title)}</h3>` : ""}
+                        <div class="notebook-lines-list">${rowsHtml}</div>
+                    </section>
+                `;
+            }).join("");
+
+            body.innerHTML = `<div class="notebook-groups">${sectionsHtml}</div>`;
+            if (clearBtn) clearBtn.disabled = false;
+        }
+
         async function refreshShoppingDrawer() {
             const body = document.getElementById("drawer-body");
             if (!body) return;
@@ -372,73 +459,69 @@
                 });
                 const html = await res.text();
                 const doc = new DOMParser().parseFromString(html, "text/html");
-                const groupCards = Array.from(doc.querySelectorAll(".recipe-group-card"));
-                const checkedMap = loadCheckedMap();
-                const clearBtn = document.getElementById("drawer-clear-btn");
+                const cards = Array.from(doc.querySelectorAll(".recipe-group-card"));
 
-                let sectionsHtml = "";
-                let totalItems = 0;
+                const rows = [];
+                cards.forEach((card) => {
+                    const groupTitle = (card.querySelector("h2")?.textContent || "").replace(/\s+/g, " ").trim();
+                    const isMergedCard = card.dataset.mergedList === "true";
+                    const items = Array.from(card.querySelectorAll(".shopping-item"));
 
-                if (groupCards.length) {
-                    sectionsHtml = groupCards.map((card, gIdx) => {
-                        const groupTitle = (card.querySelector("h2")?.textContent || "").replace(/\s+/g, " ").trim();
-                        const rows = Array.from(card.querySelectorAll("li, .shopping-item")).map((el, iIdx) => {
-                            const text = (el.textContent || "").replace(/\s+/g, " ").trim();
-                            const key = buildItemKey(groupTitle, text, `${gIdx}_${iIdx}`);
-                            const isChecked = Boolean(checkedMap[key]);
-                            totalItems++;
-                            return `
-                                <label class="notebook-row ${isChecked ? "is-checked" : ""}">
-                                    <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleDrawerItem('${encodeURIComponent(key)}', this.checked)">
-                                    <span class="notebook-row-text">${escapeHtml(text)}</span>
-                                </label>
-                            `;
-                        }).join("");
+                    items.forEach((li) => {
+                        const scope = li.dataset.scope || (isMergedCard ? "merged" : "recipe");
+                        const key = li.dataset.key || "";
+                        const mergeKey = li.dataset.mergeKey || "";
+                        const amount = parseFloat(li.dataset.amount || "0") || 0;
+                        const unit = li.dataset.unit || "";
+                        const mainText = (li.querySelector(".item-main-text")?.textContent || li.textContent || "")
+                            .replace(/\s+/g, " ")
+                            .trim();
+                        if (mainText) {
+                            rows.push({ scope, groupTitle, key, mergeKey, amount, unit, text: mainText });
+                        }
+                    });
+                });
 
-                        return `
-                            <section class="notebook-group">
-                                ${groupTitle ? `<h3 class="notebook-group-title">${escapeHtml(groupTitle)}</h3>` : ""}
-                                <div class="notebook-lines-list">${rows}</div>
-                            </section>
-                        `;
-                    }).join("");
-                } else {
-                    const items = Array.from(doc.querySelectorAll(".shopping-item, li[data-ingredient]"));
-                    totalItems = items.length;
-                    sectionsHtml = items.map((el, idx) => {
-                        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
-                        const key = buildItemKey("", text, idx);
-                        const isChecked = Boolean(checkedMap[key]);
-                        return `
-                            <label class="notebook-row ${isChecked ? "is-checked" : ""}">
-                                <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleDrawerItem('${encodeURIComponent(key)}', this.checked)">
-                                <span class="notebook-row-text">${escapeHtml(text)}</span>
-                            </label>
-                        `;
-                    }).join("");
-                }
-
-                if (!totalItems) {
-                    body.innerHTML = `<div class="notebook-empty">${escapeHtml(UI_TEXT.emptyDrawer)}</div>`;
-                    if (clearBtn) clearBtn.disabled = true;
-                } else {
-                    body.innerHTML = `<div class="notebook-groups">${sectionsHtml}</div>`;
-                    if (clearBtn) clearBtn.disabled = false;
-                }
+                drawerRowsCache = rows;
+                renderDrawerFromCache();
 
                 const countEl = document.getElementById("drawer-count");
-                if (countEl) countEl.textContent = String(totalItems);
+                if (countEl) countEl.textContent = String(rows.length);
             } catch {
                 body.innerHTML = `<div class="notebook-empty">${escapeHtml(UI_TEXT.loadError)}</div>`;
             }
         }
 
-        function toggleDrawerItem(encodedKey, isChecked) {
+        function toggleDrawerItem(encodedKey, encodedScope, encodedMergeKey, isChecked) {
             const key = decodeURIComponent(encodedKey);
-            const map = loadCheckedMap();
-            map[key] = Boolean(isChecked);
-            saveCheckedMap(map);
-            refreshShoppingDrawer();
+            const scope = decodeURIComponent(encodedScope);
+            const mergeKey = decodeURIComponent(encodedMergeKey);
+
+            const savedSet = loadSharedCheckedSet();
+
+            if (isChecked) {
+                if (key) savedSet.add(key);
+                if (scope === "merged" && mergeKey) {
+                    savedSet.add(`merge::${mergeKey}`);
+                    drawerRowsCache
+                        .filter((r) => r.scope === "recipe" && r.mergeKey === mergeKey && r.key)
+                        .forEach((r) => savedSet.add(r.key));
+                }
+            } else {
+                if (key) savedSet.delete(key);
+                if (scope === "merged" && mergeKey) {
+                    savedSet.delete(`merge::${mergeKey}`);
+                    drawerRowsCache
+                        .filter((r) => r.scope === "recipe" && r.mergeKey === mergeKey && r.key)
+                        .forEach((r) => savedSet.delete(r.key));
+                } else if (scope === "recipe" && mergeKey) {
+                    savedSet.delete(`merged::${mergeKey}`);
+                    savedSet.delete(`merge::${mergeKey}`);
+                }
+            }
+
+            saveSharedCheckedSet(savedSet);
+            renderDrawerFromCache();
         }
 
         async function clearShoppingDrawer() {
@@ -458,7 +541,8 @@
                 // Ağ hatasında bile yerel durumu sıfırlayalım
             }
 
-            saveCheckedMap({});
+            drawerRowsCache = [];
+            saveSharedCheckedSet(new Set());
             const body = document.getElementById("drawer-body");
             if (body) {
                 body.innerHTML = `<div class="notebook-empty">${escapeHtml(UI_TEXT.cleared)}</div>`;
@@ -601,6 +685,18 @@
             const drawer = document.getElementById("shopping-drawer");
             if (e.key === "Escape" && drawer && drawer.classList.contains("is-open")) {
                 closeShoppingDrawer();
+            }
+        });
+
+        window.addEventListener("storage", (e) => {
+            if (e.key === SHARED_STORAGE_KEY && drawerRowsCache.length) {
+                renderDrawerFromCache();
+            }
+        });
+
+        window.addEventListener("cuziny:shopping-state-updated", () => {
+            if (drawerRowsCache.length) {
+                renderDrawerFromCache();
             }
         });
     </script>
