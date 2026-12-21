@@ -84,6 +84,18 @@
                 <p class="muted">{{ "Yükleniyor..." if lang == "tr" else "Loading..." }}</p>
             </div>
 
+            <div class="notebook-share-bar" id="drawer-share-bar">
+                <button type="button" class="share-chip" id="share-copy-btn" onclick="copyDrawerList()">
+                    📋 {{ "Kopyala" if lang == "tr" else "Copy" }}
+                </button>
+                <button type="button" class="share-chip" id="share-png-btn" onclick="downloadDrawerPng()">
+                    🖼 {{ "PNG Kart" if lang == "tr" else "PNG Card" }}
+                </button>
+                <button type="button" class="share-chip primary" id="share-wa-btn" onclick="shareDrawerWhatsApp()">
+                    💬 WhatsApp
+                </button>
+            </div>
+
             <div class="notebook-footer" id="drawer-footer">
                 <button type="button" class="btn btn-secondary drawer-clear-btn" id="drawer-clear-btn" onclick="clearShoppingDrawer()">
                     {{ "Listeyi Temizle" if lang == "tr" else "Clear List" }}
@@ -389,6 +401,121 @@
             }
             const countEl = document.getElementById("drawer-count");
             if (countEl) countEl.textContent = "0";
+        }
+
+        function collectDrawerItems() {
+            const body = document.getElementById("drawer-body");
+            if (!body) return [];
+            return Array.from(body.querySelectorAll(".notebook-row")).map((row) => {
+                const text = (row.querySelector(".notebook-row-text")?.textContent || "").trim();
+                const checked = Boolean(row.querySelector('input[type="checkbox"]')?.checked);
+                return { text, checked };
+            }).filter((item) => item.text);
+        }
+
+        function formatDrawerShareText() {
+            const items = collectDrawerItems();
+            const title = document.getElementById("drawer-title")?.textContent?.trim() || "Alışveriş Listesi";
+            if (!items.length) return "";
+            const lines = items.map((item) => `${item.checked ? "☑" : "☐"} ${item.text}`);
+            return `${title}\n${lines.join("\n")}`;
+        }
+
+        function showDrawerNotice(message) {
+            const bar = document.getElementById("drawer-share-bar");
+            if (!bar) return;
+            let notice = document.getElementById("drawer-share-notice");
+            if (!notice) {
+                notice = document.createElement("div");
+                notice.id = "drawer-share-notice";
+                notice.className = "drawer-share-notice";
+                bar.insertAdjacentElement("beforebegin", notice);
+            }
+            notice.textContent = message;
+            clearTimeout(notice._timer);
+            notice._timer = setTimeout(() => notice.remove(), 2400);
+        }
+
+        async function copyDrawerList() {
+            const text = formatDrawerShareText();
+            if (!text) {
+                showDrawerNotice("{{ 'Paylaşılacak malzeme yok.' if lang == 'tr' else 'Nothing to copy.' }}");
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(text);
+                showDrawerNotice("{{ 'Panoya kopyalandı.' if lang == 'tr' else 'Copied to clipboard.' }}");
+            } catch {
+                showDrawerNotice("{{ 'Kopyalama başarısız.' if lang == 'tr' else 'Copy failed.' }}");
+            }
+        }
+
+        function shareDrawerWhatsApp() {
+            const text = formatDrawerShareText();
+            if (!text) {
+                showDrawerNotice("{{ 'Paylaşılacak malzeme yok.' if lang == 'tr' else 'Nothing to share.' }}");
+                return;
+            }
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        function downloadDrawerPng() {
+            const items = collectDrawerItems();
+            if (!items.length) {
+                showDrawerNotice("{{ 'Kart için malzeme yok.' if lang == 'tr' else 'No items for card.' }}");
+                return;
+            }
+
+            const lineHeight = 38;
+            const headerHeight = 120;
+            const footerHeight = 64;
+            const width = 680;
+            const height = headerHeight + items.length * lineHeight + footerHeight;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = "#fcfaf2";
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = "rgba(196, 98, 92, 0.28)";
+            ctx.fillRect(68, 0, 3, height);
+
+            ctx.fillStyle = "#1d4731";
+            ctx.font = "700 28px system-ui, -apple-system, sans-serif";
+            ctx.fillText("📓 {{ t.nav_shopping_list }}", 92, 62);
+
+            ctx.fillStyle = "#6b766d";
+            ctx.font = "italic 16px system-ui, -apple-system, sans-serif";
+            ctx.fillText("{{ t.brand }}", 92, 92);
+
+            items.forEach((item, idx) => {
+                const y = headerHeight + idx * lineHeight;
+                ctx.strokeStyle = "rgba(35, 100, 66, 0.14)";
+                ctx.beginPath();
+                ctx.moveTo(68, y + 26);
+                ctx.lineTo(width - 36, y + 26);
+                ctx.stroke();
+
+                const prefix = item.checked ? "☑ " : "☐ ";
+                ctx.fillStyle = item.checked ? "#8a918b" : "#252923";
+                ctx.font = "500 20px system-ui, -apple-system, sans-serif";
+                const label = `${prefix}${item.text}`.slice(0, 56);
+                ctx.fillText(label, 92, y + 16);
+            });
+
+            ctx.fillStyle = "#5d6a62";
+            ctx.font = "600 14px system-ui, -apple-system, sans-serif";
+            ctx.fillText(`${items.length} {{ 'kalem' if lang == 'tr' else 'items' }}`, 92, height - 24);
+
+            const link = document.createElement("a");
+            link.download = "shopping-list-note.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            showDrawerNotice("{{ 'PNG kart indirildi.' if lang == 'tr' else 'PNG card downloaded.' }}");
         }
 
         function escapeHtml(str) {

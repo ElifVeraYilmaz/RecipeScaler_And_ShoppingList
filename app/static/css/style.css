@@ -665,7 +665,7 @@ a:focus-visible {
 }
 
 /* ========================================
-   SHOPPING NOTEBOOK DRAWER (STEP 3)
+   SHOPPING NOTEBOOK DRAWER (STEP 3 & 4)
    ======================================== */
 
 .drawer-backdrop {
@@ -707,8 +707,7 @@ a:focus-visible {
     flex-direction: column;
     background-color: #fcfaf2;
     background-image:
-        linear-gradient(to right, transparent 42px, rgba(196, 98, 92, 0.24) 42px, rgba(196, 98, 92, 0.24) 44px, transparent 44px),
-        repeating-linear-gradient(to bottom, transparent 0px, transparent 35px, rgba(35, 100, 66, 0.12) 36px);
+        linear-gradient(to right, transparent 42px, rgba(196, 98, 92, 0.24) 42px, rgba(196, 98, 92, 0.24) 44px, transparent 44px);
     border: 1px solid #e3dccb;
     border-radius: 20px;
     box-shadow: -12px 18px 40px rgba(24, 38, 29, 0.16);
@@ -754,6 +753,19 @@ a:focus-visible {
     padding: 6px 16px 18px 52px;
 }
 
+.notebook-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.notebook-group-title {
+    margin: 8px 0 4px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #236442;
+}
+
 .notebook-lines-list {
     display: flex;
     flex-direction: column;
@@ -761,19 +773,26 @@ a:focus-visible {
 
 .notebook-row {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
     min-height: 36px;
-    line-height: 36px;
+    line-height: 1.4;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(35, 100, 66, 0.12);
     cursor: pointer;
     font-size: 0.96rem;
     color: #252923;
+}
+
+.notebook-row:last-child {
+    border-bottom: none;
 }
 
 .notebook-row input[type="checkbox"] {
     accent-color: #236442;
     width: 17px;
     height: 17px;
+    margin-top: 2px;
     flex-shrink: 0;
     cursor: pointer;
 }
@@ -788,6 +807,50 @@ a:focus-visible {
     padding: 28px 8px;
     color: #6b766d;
     font-style: italic;
+}
+
+.drawer-share-notice {
+    margin: 0 18px 6px 52px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #eef6f0;
+    color: #1d4731;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.notebook-share-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 18px 8px 52px;
+    background: rgba(252, 250, 242, 0.94);
+    border-top: 1px solid #e6decb;
+}
+
+.share-chip {
+    border: 1px solid #dcd6c7;
+    background: #f3efe4;
+    color: #1c2e22;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.share-chip:hover {
+    background: #e8e1d0;
+}
+
+.share-chip.primary {
+    background: #236442;
+    color: #fff;
+    border-color: #236442;
+}
+
+.share-chip.primary:hover {
+    background: #1b4f34;
 }
 
 .notebook-footer {
