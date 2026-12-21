@@ -20,17 +20,20 @@ KITCHEN_RATIOS = {
     "water": {"category": "volume", "cup": 200.0, "tbsp": 15.0},
     "yağ": {"category": "volume", "cup": 190.0, "tbsp": 13.0},
     "sıvı yağ": {"category": "volume", "cup": 190.0, "tbsp": 13.0},
+    "zeytinyağı": {"category": "volume", "cup": 190.0, "tbsp": 13.0},
+    "zeytinyagi": {"category": "volume", "cup": 190.0, "tbsp": 13.0},
     "oil": {"category": "volume", "cup": 190.0, "tbsp": 13.0},
+    "olive oil": {"category": "volume", "cup": 190.0, "tbsp": 13.0},
 }
 
 
 def normalize_unit(unit: str | None) -> str:
     cleaned = (unit or "").strip().lower()
-    if cleaned in {"lt", "liter", "litre"}:
+    if cleaned in {"lt", "liter", "litre", "litres", "liters"}:
         return "l"
     if cleaned in {"gr", "gram", "grams"}:
         return "g"
-    if cleaned in {"pcs", "piece", "pieces"}:
+    if cleaned in {"pcs", "piece", "pieces", "adetler"}:
         return "adet"
     return cleaned
 
@@ -95,7 +98,7 @@ def format_kitchen_hint(name: str, amount: float, unit: str | None, lang: str = 
         return None
 
     base_amount, _, category = converted
-    key = (name or "").strip().lower()
+    key = " ".join((name or "").strip().lower().split())
     ratios = KITCHEN_RATIOS.get(key)
     if not ratios or ratios["category"] != category:
         return None
