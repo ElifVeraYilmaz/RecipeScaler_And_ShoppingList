@@ -36,6 +36,17 @@ INGREDIENT_ALIASES = {
     "olive oil": "olive_oil",
     "zeytinyağı": "olive_oil",
     "zeytinyagi": "olive_oil",
+    "chicken breast": "chicken_breast",
+    "tavuk göğsü": "chicken_breast",
+    "tavuk gogsu": "chicken_breast",
+    "onion": "onion",
+    "soğan": "onion",
+    "sogan": "onion",
+    "tomato": "tomato",
+    "domates": "tomato",
+    "chocolate": "chocolate",
+    "çikolata": "chocolate",
+    "cikolata": "chocolate",
 }
 
 INGREDIENT_SEARCH_SYNONYMS = {
@@ -60,6 +71,14 @@ INGREDIENT_SEARCH_SYNONYMS = {
     "olive oil": {"oil", "olive oil", "zeytinyağı", "zeytinyagi"},
     "zeytinyağı": {"oil", "olive oil", "zeytinyağı", "zeytinyagi"},
     "zeytinyagi": {"oil", "olive oil", "zeytinyağı", "zeytinyagi"},
+    "chicken": {"chicken", "chicken breast", "tavuk", "tavuk göğsü", "tavuk gogsu"},
+    "tavuk": {"chicken", "chicken breast", "tavuk", "tavuk göğsü", "tavuk gogsu"},
+    "onion": {"onion", "soğan", "sogan"},
+    "soğan": {"onion", "soğan", "sogan"},
+    "tomato": {"tomato", "domates"},
+    "domates": {"tomato", "domates"},
+    "chocolate": {"chocolate", "çikolata", "cikolata"},
+    "çikolata": {"chocolate", "çikolata", "cikolata"},
 }
 
 DISPLAY_NAMES = {
@@ -71,6 +90,18 @@ DISPLAY_NAMES = {
     "salt": {"tr": "Tuz", "en": "Salt"},
     "water": {"tr": "Su", "en": "Water"},
     "olive_oil": {"tr": "Zeytinyağı", "en": "Olive oil"},
+    "chicken_breast": {"tr": "Tavuk Göğsü", "en": "Chicken Breast"},
+    "onion": {"tr": "Soğan", "en": "Onion"},
+    "tomato": {"tr": "Domates", "en": "Tomato"},
+    "chocolate": {"tr": "Çikolata", "en": "Chocolate"},
+}
+
+UNIT_LABELS = {
+    "adet": {"tr": "adet", "en": "pcs"},
+    "g": {"tr": "g", "en": "g"},
+    "kg": {"tr": "kg", "en": "kg"},
+    "ml": {"tr": "ml", "en": "ml"},
+    "l": {"tr": "l", "en": "l"},
 }
 
 
@@ -158,6 +189,21 @@ def _format_ingredient_name(canonical_key: str, fallback_name: str, lang: str) -
     if localized:
         return localized[normalized_lang]
     return fallback_name.strip()
+
+
+def localize_ingredient_name(name: str, lang: str = "tr") -> str:
+    """Public helper to localize an ingredient name for detail views and drawers."""
+    canonical_key = _canonical_ingredient_key(name)
+    return _format_ingredient_name(canonical_key, name, lang=lang)
+
+
+def localize_unit(unit: str, lang: str = "tr") -> str:
+    """Public helper to localize display units (e.g., adet -> pcs in EN)."""
+    cleaned = (unit or "").strip().lower()
+    normalized_lang = "en" if lang == "en" else "tr"
+    if cleaned in UNIT_LABELS:
+        return UNIT_LABELS[cleaned][normalized_lang]
+    return (unit or "").strip()
 
 
 def _accumulate_ingredients(

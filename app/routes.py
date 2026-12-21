@@ -7,6 +7,8 @@ from app.services import (
     filter_recipes_by_category,
     find_recipe_by_id,
     load_recipes,
+    localize_ingredient_name,
+    localize_unit,
     search_recipes_by_ingredient,
 )
 from app.translations import get_lang
@@ -69,6 +71,7 @@ def index():
 def recipe_detail(recipe_id: str):
     servings_raw = request.args.get("servings", type=int)
     recipes = load_recipes()
+    lang = get_lang(session.get("lang"))
 
     try:
         recipe = find_recipe_by_id(recipes, recipe_id)
@@ -77,11 +80,21 @@ def recipe_detail(recipe_id: str):
     except (RecipeNotFoundError, InvalidServingsError) as exc:
         return render_template("error.html", message=str(exc)), 400
 
+    localized_ingredients = [
+        {
+            "name": localize_ingredient_name(ing.name, lang=lang),
+            "amount": ing.amount,
+            "unit": localize_unit(ing.unit, lang=lang),
+        }
+        for ing in scaled_ingredients
+    ]
+
     return render_template(
         "recipe_detail.html",
         recipe=recipe,
         target_servings=target_servings,
         scaled_ingredients=scaled_ingredients,
+        localized_ingredients=localized_ingredients,
         selected_count=len(_get_selected_items()),
     )
 
