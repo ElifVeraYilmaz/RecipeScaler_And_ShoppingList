@@ -13,6 +13,10 @@
     "steps": [
       "Un, süt ve yumurtayı pürüzsüz olana kadar çırp.",
       "Yağlanmış tavada ince tabakalar halinde pişir."
+    ],
+    "steps_en": [
+      "Whisk the flour, milk, and eggs until smooth.",
+      "Cook in thin layers on a greased skillet."
     ]
   },
   {
@@ -29,6 +33,10 @@
     "steps": [
       "Soğanı kavur, mercimek ve suyu ekleyip yumuşayana kadar kaynat.",
       "Blenderdan geçirip servis et."
+    ],
+    "steps_en": [
+      "Sauté the onion, add the lentils and water, and simmer until tender.",
+      "Blend until smooth and serve."
     ]
   },
   {
@@ -46,6 +54,10 @@
     "steps": [
       "Kuru ve sıvı malzemeleri karıştır.",
       "Kısık ateşte önlü arkalı kızart."
+    ],
+    "steps_en": [
+      "Mix the dry and wet ingredients together.",
+      "Cook on low heat until golden on both sides."
     ]
   },
   {
@@ -63,6 +75,10 @@
     "steps": [
       "Tereyağı ve çikolatayı erit, şeker ve unu ekleyip karıştır.",
       "180 derecede pişir."
+    ],
+    "steps_en": [
+      "Melt the butter and chocolate, then stir in the sugar and flour.",
+      "Bake at 180°C until set."
     ]
   },
   {
@@ -80,6 +96,10 @@
     "steps": [
       "Makarnayı haşlayıp süz.",
       "Tereyağı, un ve sütle beşamel sos hazırlayıp fırında üzeri kızarana kadar pişir."
+    ],
+    "steps_en": [
+      "Boil the pasta and drain.",
+      "Make a béchamel sauce with butter, flour, and milk, then bake until golden on top."
     ]
   },
   {
@@ -97,6 +117,10 @@
     "steps": [
       "Biber ve domatesi tereyağında yumuşayana kadar kavur.",
       "Yumurtaları kırıp kıvam alana kadar karıştır."
+    ],
+    "steps_en": [
+      "Sauté the peppers and tomatoes in butter until soft.",
+      "Crack in the eggs and stir until set."
     ]
   },
   {
@@ -114,6 +138,10 @@
     "steps": [
       "Zeytinyağında tavukları suyunu salıp çekene kadar sotele.",
       "Soğan ve domatesi ekleyip pişmeye bırak."
+    ],
+    "steps_en": [
+      "Sauté the chicken in olive oil until it releases and absorbs its juices.",
+      "Add the onion and tomatoes and simmer until cooked through."
     ]
   },
   {
@@ -131,6 +159,10 @@
     "steps": [
       "Pirinci suda yumuşayana kadar haşla.",
       "Süt ve şekeri ekleyip kıvam alana kadar kaynat."
+    ],
+    "steps_en": [
+      "Simmer the rice in water until soft.",
+      "Add the milk and sugar and cook until thickened."
     ]
   }
 ]
