@@ -3,24 +3,81 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f7f6f2">
+    <meta name="theme-color" content="#faf7ef">
     <title>{{ t.brand }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header class="topbar">
-        <a href="{{ url_for('main.index') }}">{{ t.brand }}</a>
-        <nav>
-            <a href="{{ url_for('main.index') }}">{{ t.nav_recipes }}</a>
-            <a href="{{ url_for('main.shopping_list') }}">
-                {{ t.nav_shopping_list }} ({{ selected_count | default(0) }})
+    <header class="navbar">
+        <a class="brand" href="{{ url_for('main.index') }}">
+            <span class="brand-icon" aria-hidden="true">🌿</span>
+            <span>{{ t.brand }}</span>
+        </a>
+
+        <div class="nav-right">
+            <div class="nav-timer" aria-label="Kitchen timer">
+                <span class="timer-clock-icon" aria-hidden="true">⏱</span>
+                <span id="timer-display">00:15:00</span>
+                <button type="button" class="timer-btn primary" onclick="toggleTimer()" title="Start/Pause">▶</button>
+                <button type="button" class="timer-btn" onclick="resetTimer()" title="Reset">↻</button>
+            </div>
+
+            <span class="nav-divider"></span>
+
+            <a class="nav-pill" href="{{ url_for('main.shopping_list') }}">
+                <span aria-hidden="true">📖</span>
+                <span>{{ t.nav_shopping_list }} ({{ selected_count | default(0) }})</span>
             </a>
-            <a href="{{ url_for('main.set_language', lang='tr') }}">TR</a>
-            <a href="{{ url_for('main.set_language', lang='en') }}">EN</a>
-        </nav>
+
+            <span class="nav-divider"></span>
+
+            <div class="lang-switch">
+                <a class="lang-pill {{ 'active' if lang == 'tr' else '' }}" href="{{ url_for('main.set_language', lang='tr') }}">TR</a>
+                <a class="lang-pill {{ 'active' if lang == 'en' else '' }}" href="{{ url_for('main.set_language', lang='en') }}">EN</a>
+            </div>
+        </div>
     </header>
+
     <main class="container">
         {% block content %}{% endblock %}
     </main>
+
+    <script>
+        let timerSeconds = 15 * 60;
+        let timerInterval = null;
+
+        function updateTimerUI() {
+            const display = document.getElementById("timer-display");
+            if (!display) return;
+            const hrs = String(Math.floor(timerSeconds / 3600)).padStart(2, "0");
+            const mins = String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, "0");
+            const secs = String(timerSeconds % 60).padStart(2, "0");
+            display.textContent = `${hrs}:${mins}:${secs}`;
+        }
+
+        function toggleTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            } else {
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerUI();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 15 * 60;
+            updateTimerUI();
+        }
+    </script>
 </body>
 </html>
