@@ -50,10 +50,10 @@
 
             <span class="nav-divider"></span>
 
-            <a class="nav-pill" href="{{ url_for('main.shopping_list') }}">
+            <button type="button" class="nav-pill" id="shopping-drawer-btn" onclick="openShoppingDrawer()" aria-haspopup="dialog" aria-controls="shopping-drawer">
                 <span aria-hidden="true">📖</span>
-                <span>{{ t.nav_shopping_list }} ({{ selected_count | default(0) }})</span>
-            </a>
+                <span>{{ t.nav_shopping_list }} (<span id="drawer-count">{{ selected_count | default(0) }}</span>)</span>
+            </button>
 
             <span class="nav-divider"></span>
 
@@ -67,6 +67,33 @@
     <main class="container">
         {% block content %}{% endblock %}
     </main>
+
+    <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeShoppingDrawer()" hidden></div>
+
+    <aside class="shopping-drawer" id="shopping-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+        <div class="notebook-sheet">
+            <div class="notebook-header">
+                <div>
+                    <h2 id="drawer-title">📓 {{ t.nav_shopping_list }}</h2>
+                    <p class="notebook-subtitle">{{ "Defter notu" if lang == "tr" else "Kitchen notebook" }}</p>
+                </div>
+                <button type="button" class="drawer-close-btn" onclick="closeShoppingDrawer()" aria-label="Close">✕</button>
+            </div>
+
+            <div class="notebook-lines" id="drawer-body">
+                <p class="muted">{{ "Yükleniyor..." if lang == "tr" else "Loading..." }}</p>
+            </div>
+
+            <div class="notebook-footer" id="drawer-footer">
+                <button type="button" class="btn btn-secondary drawer-clear-btn" onclick="clearShoppingDrawer()">
+                    {{ "Listeyi Temizle" if lang == "tr" else "Clear List" }}
+                </button>
+                <a class="drawer-full-link" href="{{ url_for('main.shopping_list') }}">
+                    {{ "Tam sayfa" if lang == "tr" else "Full page" }} ↗
+                </a>
+            </div>
+        </div>
+    </aside>
 
     <script>
         const DEFAULT_TIMER_SECONDS = 15 * 60;
@@ -199,11 +226,129 @@
             setTimerRunningUI(false);
         }
 
+        const DRAWER_CHECK_KEY = "recipe_drawer_checked_v1";
+
+        function loadCheckedMap() {
+            try {
+                return JSON.parse(localStorage.getItem(DRAWER_CHECK_KEY) || "{}");
+            } catch {
+                return {};
+            }
+        }
+
+        function saveCheckedMap(map) {
+            try {
+                localStorage.setItem(DRAWER_CHECK_KEY, JSON.stringify(map));
+            } catch {
+                // ignore storage quota errors
+            }
+        }
+
+        function openShoppingDrawer() {
+            const drawer = document.getElementById("shopping-drawer");
+            const backdrop = document.getElementById("drawer-backdrop");
+            if (!drawer || !backdrop) return;
+            backdrop.hidden = false;
+            requestAnimationFrame(() => {
+                backdrop.classList.add("is-open");
+                drawer.classList.add("is-open");
+                drawer.setAttribute("aria-hidden", "false");
+            });
+            refreshShoppingDrawer();
+        }
+
+        function closeShoppingDrawer() {
+            const drawer = document.getElementById("shopping-drawer");
+            const backdrop = document.getElementById("drawer-backdrop");
+            if (!drawer || !backdrop) return;
+            drawer.classList.remove("is-open");
+            backdrop.classList.remove("is-open");
+            drawer.setAttribute("aria-hidden", "true");
+            setTimeout(() => {
+                if (!drawer.classList.contains("is-open")) {
+                    backdrop.hidden = true;
+                }
+            }, 240);
+        }
+
+        async function refreshShoppingDrawer() {
+            const body = document.getElementById("drawer-body");
+            if (!body) return;
+
+            try {
+                const res = await fetch("{{ url_for('main.shopping_list') }}", {
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                });
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, "text/html");
+                const items = Array.from(doc.querySelectorAll(".shopping-item, .recipe-group-card li, li[data-ingredient]"));
+                const checkedMap = loadCheckedMap();
+
+                if (!items.length) {
+                    const fallbackText = doc.querySelector(".shopping-groups, .shopping-list");
+                    if (fallbackText && fallbackText.textContent.trim()) {
+                        body.innerHTML = fallbackText.outerHTML;
+                    } else {
+                        body.innerHTML = `<div class="notebook-empty">{{ "Henüz alışveriş listesine tarif eklenmedi." if lang == "tr" else "No recipes in your shopping list yet." }}</div>`;
+                    }
+                    return;
+                }
+
+                const rows = items.map((el, idx) => {
+                    const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    const key = `item_${idx}_${text.slice(0, 32)}`;
+                    const isChecked = Boolean(checkedMap[key]);
+                    return `
+                        <label class="notebook-row ${isChecked ? "is-checked" : ""}">
+                            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleDrawerItem('${encodeURIComponent(key)}', this.checked)">
+                            <span class="notebook-row-text">${escapeHtml(text)}</span>
+                        </label>
+                    `;
+                }).join("");
+
+                body.innerHTML = `<div class="notebook-lines-list">${rows}</div>`;
+                const countEl = document.getElementById("drawer-count");
+                if (countEl) countEl.textContent = String(items.length);
+            } catch {
+                body.innerHTML = `<div class="notebook-empty">{{ "Liste yüklenemedi." if lang == "tr" else "Could not load list." }}</div>`;
+            }
+        }
+
+        function toggleDrawerItem(encodedKey, isChecked) {
+            const key = decodeURIComponent(encodedKey);
+            const map = loadCheckedMap();
+            map[key] = Boolean(isChecked);
+            saveCheckedMap(map);
+            refreshShoppingDrawer();
+        }
+
+        function clearShoppingDrawer() {
+            saveCheckedMap({});
+            const body = document.getElementById("drawer-body");
+            if (body) {
+                body.innerHTML = `<div class="notebook-empty">{{ "Liste temizlendi." if lang == "tr" else "List cleared." }}</div>`;
+            }
+            const countEl = document.getElementById("drawer-count");
+            if (countEl) countEl.textContent = "0";
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;");
+        }
+
         document.addEventListener("click", (e) => {
             const wrapper = document.getElementById("nav-timer");
             if (wrapper && !wrapper.contains(e.target)) {
                 toggleTimerPopover(false);
             }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeShoppingDrawer();
         });
     </script>
 </body>
