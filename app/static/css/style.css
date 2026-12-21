@@ -520,7 +520,10 @@ a:focus-visible {
     }
 }
 
-/* Adım 1 eksik/tamamlayıcı kurallar */
+/* ========================================
+   TIMER ACTIVE, FEEDBACK & POPOVER
+   ======================================== */
+
 .nav-timer {
     position: relative;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
@@ -555,4 +558,81 @@ a:focus-visible {
 @keyframes timerPulse {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.55; transform: scale(1.08); }
+}
+
+.timer-time-btn {
+    border: none;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 6px;
+}
+
+.timer-time-btn:hover {
+    background: rgba(35, 100, 66, 0.1);
+}
+
+.timer-popover {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 260px;
+    padding: 14px;
+    background: #fcfaf4;
+    border: 1px solid #e3dccb;
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(28, 46, 34, 0.14);
+    z-index: 200;
+}
+
+.timer-popover.is-open {
+    display: block;
+}
+
+.timer-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.preset-chip {
+    border: 1px solid #e3dccb;
+    background: #f3efe4;
+    color: #1c2e22;
+    border-radius: 999px;
+    padding: 5px 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.preset-chip:hover {
+    background: #236442;
+    color: #fff;
+    border-color: #236442;
+}
+
+.timer-custom-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.timer-custom-form input {
+    width: 68px;
+    padding: 7px 8px;
+    border: 1px solid #dcd6c7;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 0.9rem;
+}
+
+.timer-mini-btn {
+    padding: 7px 10px;
+    font-size: 0.82rem;
+    border-radius: 10px;
 }

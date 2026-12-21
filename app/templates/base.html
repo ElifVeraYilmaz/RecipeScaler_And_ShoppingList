@@ -17,9 +17,23 @@
         <div class="nav-right">
             <div class="nav-timer" id="nav-timer" aria-label="Kitchen timer">
                 <span class="timer-clock-icon" aria-hidden="true">⏱</span>
-                <span id="timer-display">00:15:00</span>
+                <button type="button" class="timer-time-btn" id="timer-display" onclick="toggleTimerPopover()" title="Set duration">00:15:00</button>
                 <button type="button" id="timer-toggle-btn" class="timer-btn primary" onclick="toggleTimer()" title="Start" aria-pressed="false">▶</button>
                 <button type="button" class="timer-btn" onclick="resetTimer()" title="Reset">↻</button>
+
+                <div class="timer-popover" id="timer-popover" role="dialog" aria-label="Custom timer duration">
+                    <div class="timer-presets">
+                        <button type="button" class="preset-chip" onclick="applyTimerMinutes(5)">5 dk</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerMinutes(10)">10 dk</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerMinutes(15)">15 dk</button>
+                        <button type="button" class="preset-chip" onclick="applyTimerMinutes(25)">25 dk</button>
+                    </div>
+                    <form class="timer-custom-form" onsubmit="submitCustomTimer(event)">
+                        <input type="number" id="timer-minutes-input" min="1" max="180" value="15" aria-label="Minutes">
+                        <button type="button" class="btn btn-secondary timer-mini-btn" onclick="setCustomTimerOnly()">Ayarla</button>
+                        <button type="submit" class="btn timer-mini-btn">Başlat</button>
+                    </form>
+                </div>
             </div>
 
             <span class="nav-divider"></span>
@@ -43,7 +57,8 @@
     </main>
 
     <script>
-        let timerSeconds = 15 * 60;
+        const DEFAULT_TIMER_SECONDS = 15 * 60;
+        let timerSeconds = DEFAULT_TIMER_SECONDS;
         let timerInterval = null;
 
         function updateTimerUI() {
@@ -65,6 +80,58 @@
             btn.setAttribute("aria-pressed", String(isRunning));
         }
 
+        function playGentleChime() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            const notes = [523.25, 659.25, 783.99];
+            notes.forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.value = freq;
+                const start = ctx.currentTime + idx * 0.16;
+                gain.gain.setValueAtTime(0.001, start);
+                gain.gain.exponentialRampToValueAtTime(0.12, start + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(start);
+                osc.stop(start + 0.6);
+            });
+        }
+
+        function toggleTimerPopover(forceState) {
+            const pop = document.getElementById("timer-popover");
+            if (!pop) return;
+            const next = typeof forceState === "boolean" ? forceState : !pop.classList.contains("is-open");
+            pop.classList.toggle("is-open", next);
+        }
+
+        function applyTimerMinutes(mins, autoStart = false) {
+            const safeMins = Math.max(1, Math.min(180, Number(mins) || 15));
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = safeMins * 60;
+            updateTimerUI();
+            setTimerRunningUI(false);
+            const input = document.getElementById("timer-minutes-input");
+            if (input) input.value = safeMins;
+            toggleTimerPopover(false);
+            if (autoStart) toggleTimer();
+        }
+
+        function setCustomTimerOnly() {
+            const input = document.getElementById("timer-minutes-input");
+            applyTimerMinutes(input ? input.value : 15, false);
+        }
+
+        function submitCustomTimer(event) {
+            event.preventDefault();
+            const input = document.getElementById("timer-minutes-input");
+            applyTimerMinutes(input ? input.value : 15, true);
+        }
+
         function toggleTimer() {
             if (timerInterval) {
                 clearInterval(timerInterval);
@@ -74,7 +141,7 @@
             }
 
             if (timerSeconds <= 0) {
-                timerSeconds = 15 * 60;
+                timerSeconds = DEFAULT_TIMER_SECONDS;
                 updateTimerUI();
             }
 
@@ -87,6 +154,7 @@
                     clearInterval(timerInterval);
                     timerInterval = null;
                     setTimerRunningUI(false);
+                    playGentleChime();
                 }
             }, 1000);
         }
@@ -94,10 +162,17 @@
         function resetTimer() {
             clearInterval(timerInterval);
             timerInterval = null;
-            timerSeconds = 15 * 60;
+            timerSeconds = DEFAULT_TIMER_SECONDS;
             updateTimerUI();
             setTimerRunningUI(false);
         }
+
+        document.addEventListener("click", (e) => {
+            const wrapper = document.getElementById("nav-timer");
+            if (wrapper && !wrapper.contains(e.target)) {
+                toggleTimerPopover(false);
+            }
+        });
     </script>
 </body>
 </html>
