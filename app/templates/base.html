@@ -77,7 +77,7 @@
                     <h2 id="drawer-title">📓 {{ t.nav_shopping_list }}</h2>
                     <p class="notebook-subtitle">{{ "Defter notu" if lang == "tr" else "Kitchen notebook" }}</p>
                 </div>
-                <button type="button" class="drawer-close-btn" onclick="closeShoppingDrawer()" aria-label="Close">✕</button>
+                <button type="button" class="drawer-close-btn" id="drawer-close-btn" onclick="closeShoppingDrawer()" aria-label="Close">✕</button>
             </div>
 
             <div class="notebook-lines" id="drawer-body">
@@ -85,7 +85,7 @@
             </div>
 
             <div class="notebook-footer" id="drawer-footer">
-                <button type="button" class="btn btn-secondary drawer-clear-btn" onclick="clearShoppingDrawer()">
+                <button type="button" class="btn btn-secondary drawer-clear-btn" id="drawer-clear-btn" onclick="clearShoppingDrawer()">
                     {{ "Listeyi Temizle" if lang == "tr" else "Clear List" }}
                 </button>
                 <a class="drawer-full-link" href="{{ url_for('main.shopping_list') }}">
@@ -226,7 +226,8 @@
             setTimerRunningUI(false);
         }
 
-        const DRAWER_CHECK_KEY = "recipe_drawer_checked_v1";
+        const DRAWER_CHECK_KEY = "recipe_drawer_checked_v2";
+        let drawerLastFocused = null;
 
         function loadCheckedMap() {
             try {
@@ -244,15 +245,24 @@
             }
         }
 
+        function buildItemKey(groupTitle, text, index) {
+            const normalized = `${groupTitle}::${text}`.toLowerCase().replace(/\s+/g, " ").trim();
+            return `${index}_${normalized}`;
+        }
+
         function openShoppingDrawer() {
             const drawer = document.getElementById("shopping-drawer");
             const backdrop = document.getElementById("drawer-backdrop");
             if (!drawer || !backdrop) return;
+            drawerLastFocused = document.activeElement;
+            document.body.style.overflow = "hidden";
             backdrop.hidden = false;
             requestAnimationFrame(() => {
                 backdrop.classList.add("is-open");
                 drawer.classList.add("is-open");
                 drawer.setAttribute("aria-hidden", "false");
+                const closeBtn = document.getElementById("drawer-close-btn");
+                if (closeBtn) closeBtn.focus();
             });
             refreshShoppingDrawer();
         }
@@ -264,11 +274,16 @@
             drawer.classList.remove("is-open");
             backdrop.classList.remove("is-open");
             drawer.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
             setTimeout(() => {
                 if (!drawer.classList.contains("is-open")) {
                     backdrop.hidden = true;
                 }
             }, 240);
+            const fallbackBtn = document.getElementById("shopping-drawer-btn");
+            const target = drawerLastFocused && drawerLastFocused.focus ? drawerLastFocused : fallbackBtn;
+            if (target) target.focus();
+            drawerLastFocused = null;
         }
 
         async function refreshShoppingDrawer() {
@@ -281,34 +296,62 @@
                 });
                 const html = await res.text();
                 const doc = new DOMParser().parseFromString(html, "text/html");
-                const items = Array.from(doc.querySelectorAll(".shopping-item, .recipe-group-card li, li[data-ingredient]"));
+                const groupCards = Array.from(doc.querySelectorAll(".recipe-group-card"));
                 const checkedMap = loadCheckedMap();
+                const clearBtn = document.getElementById("drawer-clear-btn");
 
-                if (!items.length) {
-                    const fallbackText = doc.querySelector(".shopping-groups, .shopping-list");
-                    if (fallbackText && fallbackText.textContent.trim()) {
-                        body.innerHTML = fallbackText.outerHTML;
-                    } else {
-                        body.innerHTML = `<div class="notebook-empty">{{ "Henüz alışveriş listesine tarif eklenmedi." if lang == "tr" else "No recipes in your shopping list yet." }}</div>`;
-                    }
-                    return;
+                let sectionsHtml = "";
+                let totalItems = 0;
+
+                if (groupCards.length) {
+                    sectionsHtml = groupCards.map((card, gIdx) => {
+                        const groupTitle = (card.querySelector("h2")?.textContent || "").replace(/\s+/g, " ").trim();
+                        const rows = Array.from(card.querySelectorAll("li, .shopping-item")).map((el, iIdx) => {
+                            const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+                            const key = buildItemKey(groupTitle, text, `${gIdx}_${iIdx}`);
+                            const isChecked = Boolean(checkedMap[key]);
+                            totalItems++;
+                            return `
+                                <label class="notebook-row ${isChecked ? "is-checked" : ""}">
+                                    <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleDrawerItem('${encodeURIComponent(key)}', this.checked)">
+                                    <span class="notebook-row-text">${escapeHtml(text)}</span>
+                                </label>
+                            `;
+                        }).join("");
+
+                        return `
+                            <section class="notebook-group">
+                                ${groupTitle ? `<h3 class="notebook-group-title">${escapeHtml(groupTitle)}</h3>` : ""}
+                                <div class="notebook-lines-list">${rows}</div>
+                            </section>
+                        `;
+                    }).join("");
+                } else {
+                    const items = Array.from(doc.querySelectorAll(".shopping-item, li[data-ingredient]"));
+                    totalItems = items.length;
+                    sectionsHtml = items.map((el, idx) => {
+                        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+                        const key = buildItemKey("", text, idx);
+                        const isChecked = Boolean(checkedMap[key]);
+                        return `
+                            <label class="notebook-row ${isChecked ? "is-checked" : ""}">
+                                <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleDrawerItem('${encodeURIComponent(key)}', this.checked)">
+                                <span class="notebook-row-text">${escapeHtml(text)}</span>
+                            </label>
+                        `;
+                    }).join("");
                 }
 
-                const rows = items.map((el, idx) => {
-                    const text = (el.textContent || "").replace(/\s+/g, " ").trim();
-                    const key = `item_${idx}_${text.slice(0, 32)}`;
-                    const isChecked = Boolean(checkedMap[key]);
-                    return `
-                        <label class="notebook-row ${isChecked ? "is-checked" : ""}">
-                            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleDrawerItem('${encodeURIComponent(key)}', this.checked)">
-                            <span class="notebook-row-text">${escapeHtml(text)}</span>
-                        </label>
-                    `;
-                }).join("");
+                if (!totalItems) {
+                    body.innerHTML = `<div class="notebook-empty">{{ "Henüz alışveriş listesine tarif eklenmedi." if lang == "tr" else "No recipes in your shopping list yet." }}</div>`;
+                    if (clearBtn) clearBtn.disabled = true;
+                } else {
+                    body.innerHTML = `<div class="notebook-groups">${sectionsHtml}</div>`;
+                    if (clearBtn) clearBtn.disabled = false;
+                }
 
-                body.innerHTML = `<div class="notebook-lines-list">${rows}</div>`;
                 const countEl = document.getElementById("drawer-count");
-                if (countEl) countEl.textContent = String(items.length);
+                if (countEl) countEl.textContent = String(totalItems);
             } catch {
                 body.innerHTML = `<div class="notebook-empty">{{ "Liste yüklenemedi." if lang == "tr" else "Could not load list." }}</div>`;
             }
@@ -322,7 +365,23 @@
             refreshShoppingDrawer();
         }
 
-        function clearShoppingDrawer() {
+        async function clearShoppingDrawer() {
+            const clearBtn = document.getElementById("drawer-clear-btn");
+            if (clearBtn) clearBtn.disabled = true;
+
+            try {
+                const res = await fetch("{{ url_for('main.clear_shopping_list') }}", {
+                    method: "POST",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "Accept": "application/json"
+                    }
+                });
+                if (!res.ok) throw new Error("clear failed");
+            } catch {
+                // Ağ hatasında bile yerel durumu sıfırlayalım
+            }
+
             saveCheckedMap({});
             const body = document.getElementById("drawer-body");
             if (body) {
@@ -348,7 +407,10 @@
         });
 
         document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") closeShoppingDrawer();
+            const drawer = document.getElementById("shopping-drawer");
+            if (e.key === "Escape" && drawer && drawer.classList.contains("is-open")) {
+                closeShoppingDrawer();
+            }
         });
     </script>
 </body>
