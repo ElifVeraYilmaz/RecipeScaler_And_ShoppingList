@@ -50,20 +50,20 @@ body::before {
     gap: 10px;
     text-decoration: none;
     color: #16402b;
-    font-family: "Playfair Display", Georgia, serif;
+    font-family: "Fraunces", Georgia, serif;
     font-style: italic;
     font-weight: 600;
-    font-size: clamp(1.35rem, 2vw, 1.65rem);
-    letter-spacing: 0.08em;
+    font-variation-settings: "SOFT" 20, "WONK" 0;
+    letter-spacing: 0.06em;
     line-height: 1;
     margin-left: 0;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .brand-leaf {
-    height: 1.45em;
+    height: 1.55em;
     width: auto;
-    max-height: 42px;
+    max-height: 44px;
     object-fit: contain;
     display: block;
     transform: translateY(-1px) rotate(-6deg);
@@ -167,6 +167,22 @@ h1,
     letter-spacing: -0.02em;
     line-height: 1.05;
     margin: 0 0 12px;
+}
+
+.leaf-i {
+    position: relative;
+    display: inline-block;
+}
+
+.leaf-sprout {
+    position: absolute;
+    top: -0.34em;
+    left: 55%;
+    width: 0.72em;
+    height: 0.68em;
+    transform: translateX(-28%) rotate(10deg);
+    background: url("img/Second_Leaf_2.png") center / contain no-repeat;
+    pointer-events: none;
 }
 
 h2 {

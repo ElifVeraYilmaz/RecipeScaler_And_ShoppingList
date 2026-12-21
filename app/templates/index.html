@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="hero-section">
-    <h1 class="hero-title">{{ t.recipes_heading }}</h1>
+    <h1 class="hero-title" data-lang="{{ lang }}">
+        {% if lang == 'tr' %}
+            Tar<span class="leaf-i" aria-label="i">ı<span class="leaf-sprout" aria-hidden="true"></span></span>fler
+        {% else %}
+            Rec<span class="leaf-i" aria-label="i">ı<span class="leaf-sprout" aria-hidden="true"></span></span>pes
+        {% endif %}
+    </h1>
     <p class="hero-subtitle">
         {{ 'Find your next favorite recipe!' if lang == 'en' else 'Bir sonraki favori tarifini keşfet!' }}
     </p>
