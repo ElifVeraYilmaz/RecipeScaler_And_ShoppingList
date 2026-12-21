@@ -17,8 +17,9 @@
     </ul>
 
     <h3>{{ t.steps_heading }}</h3>
+    {% set display_steps = recipe.steps_en if lang == 'en' and recipe.steps_en else recipe.steps %}
     <ol>
-        {% for step in recipe.steps %}
+        {% for step in display_steps %}
             <li>{{ step }}</li>
         {% endfor %}
     </ol>
