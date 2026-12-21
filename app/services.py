@@ -38,6 +38,30 @@ INGREDIENT_ALIASES = {
     "zeytinyagi": "olive_oil",
 }
 
+INGREDIENT_SEARCH_SYNONYMS = {
+    "egg": {"egg", "eggs", "yumurta", "yumurtalar"},
+    "eggs": {"egg", "eggs", "yumurta", "yumurtalar"},
+    "yumurta": {"egg", "eggs", "yumurta", "yumurtalar"},
+    "yumurtalar": {"egg", "eggs", "yumurta", "yumurtalar"},
+    "flour": {"flour", "un"},
+    "un": {"flour", "un"},
+    "milk": {"milk", "süt"},
+    "süt": {"milk", "süt"},
+    "sugar": {"sugar", "şeker"},
+    "şeker": {"sugar", "şeker"},
+    "butter": {"butter", "tereyağı", "tereyagi"},
+    "tereyağı": {"butter", "tereyağı", "tereyagi"},
+    "tereyagi": {"butter", "tereyağı", "tereyagi"},
+    "salt": {"salt", "tuz"},
+    "tuz": {"salt", "tuz"},
+    "water": {"water", "su"},
+    "su": {"water", "su"},
+    "oil": {"oil", "olive oil", "yağ", "sıvı yağ", "zeytinyağı", "zeytinyagi"},
+    "olive oil": {"oil", "olive oil", "zeytinyağı", "zeytinyagi"},
+    "zeytinyağı": {"oil", "olive oil", "zeytinyağı", "zeytinyagi"},
+    "zeytinyagi": {"oil", "olive oil", "zeytinyağı", "zeytinyagi"},
+}
+
 DISPLAY_NAMES = {
     "milk": {"tr": "Süt", "en": "Milk"},
     "egg": {"tr": "Yumurta", "en": "Eggs"},
@@ -88,14 +112,21 @@ def find_recipe_by_id(recipes: Iterable[Recipe], recipe_id: str) -> Recipe:
 
 
 def search_recipes_by_ingredient(recipes: List[Recipe], query: str) -> List[Recipe]:
-    """Search recipes by ingredient name using a generator to avoid extra lists."""
-    clean_query = (query or "").strip().lower()
+    """Search recipes by ingredient name using a generator and TR/EN synonyms."""
+    clean_query = " ".join((query or "").strip().lower().split())
     if not clean_query:
         return list(recipes)
 
+    terms = {clean_query}
+    terms.update(INGREDIENT_SEARCH_SYNONYMS.get(clean_query, ()))
+
     def matching_recipes():
         for recipe in recipes:
-            if any(clean_query in ing.name.lower() for ing in recipe.ingredients):
+            if any(
+                term in ing.name.lower()
+                for ing in recipe.ingredients
+                for term in terms
+            ):
                 yield recipe
 
     return list(matching_recipes())
