@@ -165,8 +165,15 @@ h1,
     font-weight: 700;
     color: #16402b;
     letter-spacing: -0.015em;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;
     line-height: 1.06;
     margin: 0 0 12px;
+}
+
+.hero-f {
+    display: inline-block;
+    margin-right: 0.04em;
 }
 
 .leaf-i {
