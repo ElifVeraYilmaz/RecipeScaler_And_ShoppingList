@@ -47,13 +47,13 @@ body::before {
 .topbar a.brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
     text-decoration: none;
     color: #16402b;
-    font-family: "Fraunces", Georgia, serif;
+    font-family: "Playfair Display", Georgia, serif;
     font-style: italic;
-    font-weight: 600;
-    font-variation-settings: "SOFT" 20, "WONK" 0;
+    font-weight: 700;
+    font-size: clamp(1.75rem, 2.6vw, 2.15rem);
     letter-spacing: 0.06em;
     line-height: 1;
     margin-left: 0;
@@ -61,12 +61,13 @@ body::before {
 }
 
 .brand-leaf {
-    height: 1.55em;
+    height: 1.65em;
     width: auto;
-    max-height: 44px;
+    max-height: 52px;
     object-fit: contain;
     display: block;
     transform: translateY(-1px) rotate(-6deg);
+    margin-right: -2px;
     pointer-events: none;
 }
 
@@ -158,14 +159,13 @@ h1, h2, h3 {
 
 h1,
 .hero-title {
-    font-family: "Fraunces", "Playfair Display", Georgia, serif;
+    font-family: "Playfair Display", "Fraunces", Georgia, serif;
     font-style: normal;
-    font-size: clamp(3.1rem, 6.2vw, 4.85rem);
+    font-size: clamp(2.85rem, 5.4vw, 4.2rem);
     font-weight: 700;
-    font-variation-settings: "SOFT" 25, "WONK" 0;
     color: #16402b;
-    letter-spacing: -0.02em;
-    line-height: 1.05;
+    letter-spacing: -0.015em;
+    line-height: 1.06;
     margin: 0 0 12px;
 }
 
@@ -176,11 +176,11 @@ h1,
 
 .leaf-sprout {
     position: absolute;
-    top: -0.34em;
-    left: 55%;
-    width: 0.72em;
-    height: 0.68em;
-    transform: translateX(-28%) rotate(10deg);
+    top: -0.22em;
+    left: 52%;
+    width: 0.68em;
+    height: 0.62em;
+    transform: translateX(-34%) rotate(10deg);
     background: url("img/Second_Leaf_2.png") center / contain no-repeat;
     pointer-events: none;
 }
