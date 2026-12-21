@@ -1,8 +1,9 @@
 import json
+import re
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional
 
-from app.exceptions import RecipeNotFoundError
+from app.exceptions import InvalidServingsError, RecipeNotFoundError
 from app.models import Ingredient, Recipe
 from app.unit_converter import format_amount, format_kitchen_hint, to_base_amount
 
@@ -20,18 +21,21 @@ INGREDIENT_ALIASES = {
     "egg": "egg",
     "eggs": "egg",
     "yumurta": "egg",
+    "yumurtalar": "egg",
     "flour": "flour",
     "un": "flour",
     "sugar": "sugar",
     "şeker": "sugar",
     "butter": "butter",
     "tereyağı": "butter",
+    "tereyagi": "butter",
     "salt": "salt",
     "tuz": "salt",
     "water": "water",
     "su": "water",
     "olive oil": "olive_oil",
     "zeytinyağı": "olive_oil",
+    "zeytinyagi": "olive_oil",
 }
 
 DISPLAY_NAMES = {
@@ -111,7 +115,8 @@ def filter_recipes_by_category(recipes: List[Recipe], category: str) -> List[Rec
 
 def _canonical_ingredient_key(name: str) -> str:
     """Normalize ingredient names across TR/EN aliases so duplicates merge."""
-    cleaned = " ".join((name or "").strip().lower().split())
+    without_notes = re.sub(r"\([^)]*\)", "", name or "")
+    cleaned = " ".join(without_notes.strip().lower().split())
     return INGREDIENT_ALIASES.get(cleaned, cleaned)
 
 
@@ -135,13 +140,19 @@ def _accumulate_ingredients(
     groups: Dict[str, Dict] = {}
 
     for selection in selected_items:
-        recipe_id = selection["recipe_id"]
+        recipe_id = (selection.get("recipe_id") or "").strip()
         recipe = find_recipe_by_id(recipe_pool, recipe_id)
-        target_servings = int(selection["servings"])
+
+        target_servings = int(selection.get("servings", recipe.servings))
+        if target_servings <= 0:
+            raise InvalidServingsError(f"Invalid servings: {target_servings}")
+
         scaled_ingredients = recipe.scale(target_servings)
 
         if group_by_recipe:
-            recipe_title = recipe.name_en if lang == "en" else recipe.name
+            recipe_title = (
+                (recipe.name_en or recipe.name) if lang == "en" else recipe.name
+            )
             if recipe_id not in groups:
                 groups[recipe_id] = {
                     "recipe_id": recipe_id,
@@ -191,6 +202,7 @@ def _finalize_items(raw_totals: Dict[tuple, Dict], lang: str) -> List[Dict]:
                 "kitchen_hint": kitchen_hint,
             }
         )
+    items.sort(key=lambda x: x["name"].lower())
     return items
 
 

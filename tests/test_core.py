@@ -109,3 +109,46 @@ def test_kitchen_hint_cup_plus_tbsp():
     assert "yemek kaşığı" in hint_tr
 
     assert format_kitchen_hint("Yumurta", 1.5, "adet", lang="tr") is None
+
+def test_shopping_list_en_consolidation():
+    recipes = [
+        Recipe(
+            id="r1",
+            name="Krep",
+            name_en="Crepes",
+            servings=4,
+            ingredients=[Ingredient("Süt", 500, "ml")],
+        ),
+        Recipe(
+            id="r2",
+            name="Sütlaç",
+            name_en="Rice Pudding",
+            servings=4,
+            ingredients=[Ingredient("Milk", 500, "ml")],
+        ),
+    ]
+    shopping = build_shopping_list(
+        [{"recipe_id": "r1", "servings": 4}, {"recipe_id": "r2", "servings": 4}],
+        recipes=recipes,
+        lang="en",
+    )
+    assert shopping == [
+        {
+            "name": "Milk",
+            "amount": 1.0,
+            "unit": "l",
+            "kitchen_hint": "~5 cups",
+        }
+    ]
+
+
+def test_build_shopping_list_invalid_servings():
+    recipe = Recipe(
+        id="r1",
+        name="Krep",
+        name_en="Crepes",
+        servings=4,
+        ingredients=[Ingredient("Süt", 200, "ml")],
+    )
+    with pytest.raises(InvalidServingsError):
+        build_shopping_list([{"recipe_id": "r1", "servings": 0}], recipes=[recipe])
