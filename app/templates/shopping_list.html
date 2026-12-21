@@ -2,6 +2,15 @@
 {% block content %}
     <h1>{{ t.shopping_heading }}</h1>
 
+    {% set unit_map = {
+        "adet": "pcs" if lang == "en" else "adet",
+        "pcs": "pcs" if lang == "en" else "adet",
+        "g": "g",
+        "kg": "kg",
+        "ml": "ml",
+        "l": "l"
+    } %}
+
     {% if items or grouped_items %}
         {% if items %}
             <section class="recipe-group-card" data-merged-list="true">
@@ -10,13 +19,18 @@
                 </h2>
                 <ul class="shopping-list merged-shopping-list">
                     {% for item in items %}
-                        {% set item_unit = (item.unit or '') | lower %}
-                        {% set item_name = (item.name or '') | lower %}
-                        <li class="shopping-item" data-key="merged::{{ item_name }}::{{ item_unit }}">
+                        {% set raw_unit = (item.unit or '') | lower | trim %}
+                        {% set canon_unit = 'adet' if raw_unit in ['adet', 'pcs'] else raw_unit %}
+                        {% set display_unit = unit_map.get(raw_unit, item.unit) %}
+                        {% set item_name = (item.name or '') | lower | trim %}
+                        {% set merge_key = item_name ~ '::' ~ canon_unit %}
+                        <li class="shopping-item"
+                            data-key="merged::{{ merge_key }}"
+                            data-merge-key="{{ merge_key }}">
                             <label>
                                 <input type="checkbox" class="check-box" onchange="toggleItem(this)">
                                 <span>
-                                    {{ item.name }}: {{ item.amount }} {{ item.unit }}
+                                    {{ item.name }}: {{ item.amount }} {{ display_unit }}
                                     {% if item.kitchen_hint %}
                                         <small class="muted">({{ item.kitchen_hint }})</small>
                                     {% endif %}
@@ -41,13 +55,18 @@
                         </h2>
                         <ul class="shopping-list">
                             {% for item in group_items %}
-                                {% set item_unit = (item.unit or '') | lower %}
-                                {% set item_name = (item.name or '') | lower %}
-                                <li class="shopping-item" data-key="{{ group.recipe_id }}::{{ item_name }}::{{ item_unit }}">
+                                {% set raw_unit = (item.unit or '') | lower | trim %}
+                                {% set canon_unit = 'adet' if raw_unit in ['adet', 'pcs'] else raw_unit %}
+                                {% set display_unit = unit_map.get(raw_unit, item.unit) %}
+                                {% set item_name = (item.name or '') | lower | trim %}
+                                {% set merge_key = item_name ~ '::' ~ canon_unit %}
+                                <li class="shopping-item"
+                                    data-key="{{ group.recipe_id }}::{{ merge_key }}"
+                                    data-merge-key="{{ merge_key }}">
                                     <label>
                                         <input type="checkbox" class="check-box" onchange="toggleItem(this)">
                                         <span>
-                                            {{ item.name }}: {{ item.amount }} {{ item.unit }}
+                                            {{ item.name }}: {{ item.amount }} {{ display_unit }}
                                             {% if item.kitchen_hint %}
                                                 <small class="muted">({{ item.kitchen_hint }})</small>
                                             {% endif %}
@@ -71,21 +90,46 @@
     {% endif %}
 
     <script>
-        const STORAGE_KEY = "checkedShoppingItemsGrouped_v2";
+        const STORAGE_KEY = "checkedShoppingItemsGrouped_v3";
+
+        function setItemVisualState(li, checked) {
+            li.classList.toggle("checked", checked);
+            const cb = li.querySelector(".check-box");
+            if (cb && cb.checked !== checked) {
+                cb.checked = checked;
+            }
+        }
 
         function toggleItem(checkbox) {
-            const li = checkbox.closest(".shopping-item");
-            if (!li) return;
-            li.classList.toggle("checked", checkbox.checked);
+            const sourceLi = checkbox.closest(".shopping-item");
+            if (!sourceLi) return;
+
+            const checked = checkbox.checked;
+            const mergeKey = sourceLi.dataset.mergeKey;
+
+            if (mergeKey) {
+                document.querySelectorAll(".shopping-item").forEach(li => {
+                    if (li.dataset.mergeKey === mergeKey) {
+                        setItemVisualState(li, checked);
+                    }
+                });
+            } else {
+                setItemVisualState(sourceLi, checked);
+            }
+
             saveCheckedState();
         }
 
         function saveCheckedState() {
-            const checkedKeys = [...document.querySelectorAll(".shopping-item")]
-                .filter(li => li.querySelector(".check-box")?.checked)
-                .map(li => li.dataset.key);
+            const checkedKeys = new Set();
+            document.querySelectorAll(".shopping-item").forEach(li => {
+                if (li.querySelector(".check-box")?.checked) {
+                    if (li.dataset.key) checkedKeys.add(li.dataset.key);
+                    if (li.dataset.mergeKey) checkedKeys.add(`merge::${li.dataset.mergeKey}`);
+                }
+            });
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedKeys));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([...checkedKeys]));
             } catch {
                 // ignore storage quota errors
             }
@@ -98,11 +142,12 @@
             } catch {
                 saved = new Set();
             }
+
             document.querySelectorAll(".shopping-item").forEach(li => {
-                const cb = li.querySelector(".check-box");
-                if (cb && saved.has(li.dataset.key)) {
-                    cb.checked = true;
-                    li.classList.add("checked");
+                const keyHit = li.dataset.key && saved.has(li.dataset.key);
+                const mergeHit = li.dataset.mergeKey && saved.has(`merge::${li.dataset.mergeKey}`);
+                if (keyHit || mergeHit) {
+                    setItemVisualState(li, true);
                 }
             });
         }

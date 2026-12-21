@@ -61,6 +61,15 @@ TRANSLATIONS = {
     },
 }
 
+UNIT_LABELS = {
+    "adet": {"tr": "adet", "en": "pcs"},
+    "pcs": {"tr": "adet", "en": "pcs"},
+    "g": {"tr": "g", "en": "g"},
+    "kg": {"tr": "kg", "en": "kg"},
+    "ml": {"tr": "ml", "en": "ml"},
+    "l": {"tr": "l", "en": "l"},
+}
+
 
 def get_lang(session_lang: str | None) -> str:
     return session_lang if session_lang in TRANSLATIONS else "tr"
@@ -68,3 +77,11 @@ def get_lang(session_lang: str | None) -> str:
 
 def get_translations(lang: str) -> dict[str, str]:
     return TRANSLATIONS[get_lang(lang)]
+
+
+def localize_unit_label(unit: str | None, lang: str | None) -> str:
+    cleaned = (unit or "").strip().lower()
+    current_lang = get_lang(lang)
+    if cleaned in UNIT_LABELS:
+        return UNIT_LABELS[cleaned][current_lang]
+    return (unit or "").strip()

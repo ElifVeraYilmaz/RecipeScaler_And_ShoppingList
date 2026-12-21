@@ -444,7 +444,7 @@ h2 {
 /* Gruplanmış Tarif Kartları */
 .shopping-groups {
     display: grid;
-    gap: 20px;
+    gap: 24px;
 }
 
 .recipe-group-card {
@@ -453,6 +453,10 @@ h2 {
     padding: 22px;
     background: #fff;
     box-shadow: 0 2px 8px rgba(30, 40, 30, 0.025);
+}
+
+section.recipe-group-card[data-merged-list="true"] {
+    margin-bottom: 24px;
 }
 
 .recipe-group-card h2 {
