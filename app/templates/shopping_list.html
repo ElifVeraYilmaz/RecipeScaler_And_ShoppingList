@@ -10,7 +10,9 @@
                 </h2>
                 <ul class="shopping-list merged-shopping-list">
                     {% for item in items %}
-                        <li class="shopping-item" data-key="merged::{{ item.name | lower }}::{{ item.unit | lower }}">
+                        {% set item_unit = (item.unit or '') | lower %}
+                        {% set item_name = (item.name or '') | lower %}
+                        <li class="shopping-item" data-key="merged::{{ item_name }}::{{ item_unit }}">
                             <label>
                                 <input type="checkbox" class="check-box" onchange="toggleItem(this)">
                                 <span>
@@ -39,7 +41,9 @@
                         </h2>
                         <ul class="shopping-list">
                             {% for item in group_items %}
-                                <li class="shopping-item" data-key="{{ group.recipe_id }}::{{ item.name | lower }}::{{ item.unit | lower }}">
+                                {% set item_unit = (item.unit or '') | lower %}
+                                {% set item_name = (item.name or '') | lower %}
+                                <li class="shopping-item" data-key="{{ group.recipe_id }}::{{ item_name }}::{{ item_unit }}">
                                     <label>
                                         <input type="checkbox" class="check-box" onchange="toggleItem(this)">
                                         <span>
