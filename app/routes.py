@@ -1,11 +1,129 @@
+from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
+
+from app.exceptions import InvalidServingsError, RecipeNotFoundError
+from app.services import (
+    build_shopping_list,
+    build_shopping_list_grouped,
+    filter_recipes_by_category,
+    find_recipe_by_id,
+    load_recipes,
+    search_recipes_by_ingredient,
+)
+from app.translations import get_lang
+
+bp = Blueprint("main", __name__)
+
+
+def _get_selected_items() -> list:
+    """Read selected recipes from session so state stays lightweight."""
+    return list(session.get("selected_items", []))
+
+
+@bp.route("/")
+def index():
+    query = request.args.get("q", "")
+    selected_category = request.args.get("category", "all").strip().lower()
+    recipes = load_recipes()
+
+    filtered_recipes = search_recipes_by_ingredient(recipes, query)
+    filtered_recipes = filter_recipes_by_category(filtered_recipes, selected_category)
+    selected_items = _get_selected_items()
+
+    return render_template(
+        "index.html",
+        recipes=filtered_recipes,
+        query=query,
+        selected_category=selected_category,
+        selected_count=len(selected_items),
+    )
+
+
+@bp.route("/recipe/<recipe_id>")
+def recipe_detail(recipe_id: str):
+    servings_raw = request.args.get("servings", type=int)
+    recipes = load_recipes()
+
+    try:
+        recipe = find_recipe_by_id(recipes, recipe_id)
+        target_servings = servings_raw if servings_raw else recipe.servings
+        scaled_ingredients = recipe.scale(target_servings)
+    except (RecipeNotFoundError, InvalidServingsError) as exc:
+        return render_template("error.html", message=str(exc)), 400
+
+    return render_template(
+        "recipe_detail.html",
+        recipe=recipe,
+        target_servings=target_servings,
+        scaled_ingredients=scaled_ingredients,
+        selected_count=len(_get_selected_items()),
+    )
+
+
+@bp.route("/shopping-list/add", methods=["POST"])
+def add_to_shopping_list():
+    recipe_id = request.form.get("recipe_id", "").strip()
+    servings = request.form.get("servings", type=int) or 1
+
+    items = _get_selected_items()
+    items.append({"recipe_id": recipe_id, "servings": servings})
+    session["selected_items"] = items
+
+    return redirect(request.referrer or url_for("main.index"))
+
+
+@bp.route("/shopping-list")
+def shopping_list():
+    recipes = load_recipes()
+    selected_items = _get_selected_items()
+    lang = get_lang(session.get("lang"))
+
+    try:
+        merged_items = build_shopping_list(selected_items, recipes=recipes, lang=lang)
+        grouped_items = build_shopping_list_grouped(selected_items, recipes=recipes, lang=lang)
+    except (RecipeNotFoundError, InvalidServingsError) as exc:
+        return render_template("error.html", message=str(exc)), 400
+
+    return render_template(
+        "shopping_list.html",
+        items=merged_items,
+        grouped_items=grouped_items,
+        selected_items=selected_items,
+        selected_count=len(selected_items),
+    )
+
+
 @bp.route("/shopping-list/clear", methods=["POST"])
 def clear_shopping_list():
     session.pop("selected_items", None)
     wants_json = (
         request.headers.get("X-Requested-With") == "XMLHttpRequest"
-        or request.accept_mimetypes.accept_json
-        and not request.accept_mimetypes.accept_html
+        or (
+            request.accept_mimetypes.accept_json
+            and not request.accept_mimetypes.accept_html
+        )
     )
     if wants_json:
         return jsonify({"ok": True, "selected_count": 0})
     return redirect(request.referrer or url_for("main.shopping_list"))
+
+
+@bp.route("/api/shopping-list", methods=["POST"])
+def api_shopping_list():
+    payload = request.get_json(silent=True) or {}
+    selected_items = payload.get("items", [])
+    lang = get_lang(session.get("lang"))
+
+    try:
+        recipes = load_recipes()
+        merged_items = build_shopping_list(selected_items, recipes=recipes, lang=lang)
+        grouped_items = build_shopping_list_grouped(selected_items, recipes=recipes, lang=lang)
+    except (RecipeNotFoundError, InvalidServingsError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    return jsonify({"items": merged_items, "grouped_items": grouped_items})
+
+
+@bp.route("/lang/<lang>")
+def set_language(lang: str):
+    session["lang"] = get_lang(lang)
+    return redirect(request.referrer or url_for("main.index"))
