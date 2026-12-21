@@ -38,6 +38,7 @@ def load_recipes(data_path: Path = DEFAULT_DATA_PATH) -> List[Recipe]:
                 servings=item["servings"],
                 ingredients=ingredients,
                 steps=item.get("steps", []),
+                category=item.get("category", "other"),
             )
         )
     return recipes
@@ -63,6 +64,18 @@ def search_recipes_by_ingredient(recipes: List[Recipe], query: str) -> List[Reci
                 yield recipe
 
     return list(matching_recipes())
+
+
+def filter_recipes_by_category(recipes: List[Recipe], category: str) -> List[Recipe]:
+    """Filter recipes by category key unless 'all' or empty is selected."""
+    clean_category = (category or "").strip().lower()
+    if not clean_category or clean_category == "all":
+        return list(recipes)
+    return [
+        recipe
+        for recipe in recipes
+        if (getattr(recipe, "category", "other") or "other").lower() == clean_category
+    ]
 
 
 def build_shopping_list(
