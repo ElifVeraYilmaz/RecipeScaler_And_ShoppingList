@@ -15,10 +15,10 @@
         </a>
 
         <div class="nav-right">
-            <div class="nav-timer" aria-label="Kitchen timer">
+            <div class="nav-timer" id="nav-timer" aria-label="Kitchen timer">
                 <span class="timer-clock-icon" aria-hidden="true">⏱</span>
                 <span id="timer-display">00:15:00</span>
-                <button type="button" class="timer-btn primary" onclick="toggleTimer()" title="Start/Pause">▶</button>
+                <button type="button" id="timer-toggle-btn" class="timer-btn primary" onclick="toggleTimer()" title="Start" aria-pressed="false">▶</button>
                 <button type="button" class="timer-btn" onclick="resetTimer()" title="Reset">↻</button>
             </div>
 
@@ -55,21 +55,40 @@
             display.textContent = `${hrs}:${mins}:${secs}`;
         }
 
+        function setTimerRunningUI(isRunning) {
+            const wrapper = document.getElementById("nav-timer");
+            const btn = document.getElementById("timer-toggle-btn");
+            if (!wrapper || !btn) return;
+            wrapper.classList.toggle("is-running", isRunning);
+            btn.textContent = isRunning ? "⏸" : "▶";
+            btn.title = isRunning ? "Pause" : "Start";
+            btn.setAttribute("aria-pressed", String(isRunning));
+        }
+
         function toggleTimer() {
             if (timerInterval) {
                 clearInterval(timerInterval);
                 timerInterval = null;
-            } else {
-                timerInterval = setInterval(() => {
-                    if (timerSeconds > 0) {
-                        timerSeconds--;
-                        updateTimerUI();
-                    } else {
-                        clearInterval(timerInterval);
-                        timerInterval = null;
-                    }
-                }, 1000);
+                setTimerRunningUI(false);
+                return;
             }
+
+            if (timerSeconds <= 0) {
+                timerSeconds = 15 * 60;
+                updateTimerUI();
+            }
+
+            setTimerRunningUI(true);
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerUI();
+                } else {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    setTimerRunningUI(false);
+                }
+            }, 1000);
         }
 
         function resetTimer() {
@@ -77,6 +96,7 @@
             timerInterval = null;
             timerSeconds = 15 * 60;
             updateTimerUI();
+            setTimerRunningUI(false);
         }
     </script>
 </body>

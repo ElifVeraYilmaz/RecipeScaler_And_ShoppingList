@@ -519,3 +519,40 @@ a:focus-visible {
         max-width: 100%;
     }
 }
+
+/* Adım 1 eksik/tamamlayıcı kurallar */
+.nav-timer {
+    position: relative;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-timer.is-running {
+    background: #eef6f0;
+    border-color: #236442;
+    box-shadow: 0 0 0 3px rgba(35, 100, 66, 0.14);
+}
+
+.nav-timer.is-running .timer-clock-icon {
+    animation: timerPulse 1.2s ease-in-out infinite;
+}
+
+.timer-btn {
+    transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.timer-btn:hover {
+    background: rgba(35, 100, 66, 0.12);
+}
+
+.timer-btn.primary:hover {
+    background: #1b4f34;
+}
+
+.timer-btn:active {
+    transform: scale(0.88);
+}
+
+@keyframes timerPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(1.08); }
+}
