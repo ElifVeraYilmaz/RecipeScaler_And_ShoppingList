@@ -639,72 +639,76 @@ a:focus-visible {
 }
 
 /* Compact phone navbar, timer bubble, and popover alignment */
-
-    @media (max-width: 600px) {
-        .navbar,
-        .topbar {
-            padding: 10px max(12px, env(safe-area-inset-left)) 10px max(12px, env(safe-area-inset-right));
-            gap: 8px;
-        }
-    
-        .nav-right {
-            width: 100%;
-            flex-wrap: nowrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-        }
-    
-        .nav-divider {
-            display: none;
-        }
-    
-        .nav-timer {
-            flex: 0 0 auto;
-            justify-content: flex-start;
-            gap: 4px;
-            padding: 5px 8px;
-        }
-    
-        .timer-time-btn {
-            font-size: 0.8rem;
-            padding: 2px 2px;
-            font-variant-numeric: tabular-nums;
-        }
-    
-        .timer-btn {
-            padding: 4px 5px;
-            font-size: 0.78rem;
-        }
-    
-        .nav-pill {
-            flex: 1 1 auto;
-            min-width: 0;
-            justify-content: center;
-            padding: 5px 8px;
-            font-size: 0.76rem;
-            gap: 4px;
-            white-space: nowrap;
-        }
-    
-        .lang-switch {
-            flex-shrink: 0;
-            gap: 3px;
-        }
-    
-        .lang-pill {
-            padding: 5px 8px;
-            font-size: 0.75rem;
-        }
-    
-        .timer-popover {
-            position: fixed;
-            left: max(12px, env(safe-area-inset-left));
-            right: max(12px, env(safe-area-inset-right));
-            width: auto;
-            max-width: none;
-        }
+@media (max-width: 600px) {
+    .navbar,
+    .topbar {
+        padding: 10px max(12px, env(safe-area-inset-left)) 10px max(12px, env(safe-area-inset-right));
+        gap: 8px;
     }
+
+    .nav-right {
+        width: 100%;
+        flex-wrap: nowrap !important;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .nav-divider {
+        display: none;
+    }
+
+    .nav-timer {
+        flex: 0 0 auto;
+        justify-content: flex-start;
+        gap: 4px;
+        padding: 5px 8px;
+    }
+
+    .timer-time-btn {
+        font-size: 0.78rem;
+        padding: 2px 2px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .timer-btn {
+        padding: 4px 5px;
+        font-size: 0.76rem;
+    }
+
+    .nav-pill {
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: center;
+        padding: 5px 8px;
+        font-size: 0.74rem;
+        gap: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .lang-switch {
+        flex-shrink: 0;
+        gap: 3px;
+    }
+
+    .lang-pill {
+        padding: 5px 7px;
+        font-size: 0.73rem;
+        white-space: nowrap;
+    }
+
+    .timer-popover {
+        position: fixed;
+        left: max(12px, env(safe-area-inset-left));
+        right: max(12px, env(safe-area-inset-right));
+        width: auto;
+        max-width: none;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -720,7 +724,6 @@ a:focus-visible {
    RECIPE DETAIL PAGE
    ======================================== */
 
-/* Spacing and card-like list styling for the recipe detail page */
 .container > .muted {
     font-size: 16px;
     margin: 12px 0 24px;
@@ -769,7 +772,6 @@ a:focus-visible {
     margin-top: 24px;
 }
 
-/* Compact mobile adjustments for the recipe detail page */
 @media (max-width: 600px) {
     .container > ul,
     .container > ol {
@@ -789,7 +791,6 @@ a:focus-visible {
    TIMER ACTIVE, FEEDBACK & POPOVER
    ======================================== */
 
-/* Kitchen timer active glow state, pulse animation, and button feedback */
 .nav-timer {
     position: relative;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
@@ -840,7 +841,6 @@ a:focus-visible {
     background: rgba(35, 100, 66, 0.1);
 }
 
-/* Custom timer dropdown popover, preset chips, and min/sec inputs */
 .timer-popover {
     display: none;
     position: absolute;
@@ -938,7 +938,6 @@ a:focus-visible {
    SHOPPING NOTEBOOK DRAWER (STEP 3 & 4)
    ======================================== */
 
-/* Semi-transparent backdrop overlay for the slide-over shopping drawer */
 .drawer-backdrop {
     position: fixed;
     inset: 0;
@@ -953,7 +952,6 @@ a:focus-visible {
     opacity: 1;
 }
 
-/* Slide-over shopping list drawer panel and open transition */
 .shopping-drawer {
     position: fixed;
     top: 0;
@@ -973,7 +971,6 @@ a:focus-visible {
     pointer-events: auto;
 }
 
-/* Lined notebook paper aesthetic with vertical margin line */
 .notebook-sheet {
     height: 100%;
     display: flex;
@@ -987,7 +984,6 @@ a:focus-visible {
     overflow: hidden;
 }
 
-/* Drawer header bar, title, subtitle, and close button */
 .notebook-header {
     display: flex;
     align-items: flex-start;
@@ -1022,7 +1018,6 @@ a:focus-visible {
     flex-shrink: 0;
 }
 
-/* Scrollable notebook body, grouped items, and checkbox rows */
 .notebook-lines {
     flex: 1;
     overflow-y: auto;
@@ -1085,7 +1080,6 @@ a:focus-visible {
     font-style: italic;
 }
 
-/* Toast-style confirmation banner for copy/share actions */
 .drawer-share-notice {
     margin: 0 18px 6px 52px;
     padding: 6px 12px;
@@ -1096,7 +1090,6 @@ a:focus-visible {
     font-weight: 600;
 }
 
-/* Action bar with copy, PNG export, and WhatsApp share chips */
 .notebook-share-bar {
     display: flex;
     gap: 8px;
@@ -1131,7 +1124,6 @@ a:focus-visible {
     background: #1b4f34;
 }
 
-/* Drawer footer with clear list button and full-page link */
 .notebook-footer {
     display: flex;
     align-items: center;
