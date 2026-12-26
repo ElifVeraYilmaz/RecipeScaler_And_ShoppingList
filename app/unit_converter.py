@@ -1,5 +1,7 @@
+# Domain exception for unsupported or incompatible measurement units
 from app.exceptions import IncompatibleUnitError
 
+# Canonical measurement categories and conversion factors to base units (g, ml, adet)
 UNIT_CATEGORIES = {
     "g": ("mass", 1.0),
     "kg": ("mass", 1000.0),
@@ -9,6 +11,7 @@ UNIT_CATEGORIES = {
 }
 
 # category: mutfak ölçüsünün beklediği temel kategori ("mass" -> g, "volume" -> ml)
+# Approximate cup and tablespoon weights/volumes for common baking and cooking staples
 KITCHEN_RATIOS = {
     "un": {"category": "mass", "cup": 125.0, "tbsp": 12.0},
     "flour": {"category": "mass", "cup": 125.0, "tbsp": 12.0},
@@ -27,6 +30,7 @@ KITCHEN_RATIOS = {
 }
 
 
+# Normalize unit aliases and plurals to canonical unit codes
 def normalize_unit(unit: str | None) -> str:
     cleaned = (unit or "").strip().lower()
     if cleaned in {"lt", "liter", "litre", "litres", "liters"}:
@@ -38,6 +42,7 @@ def normalize_unit(unit: str | None) -> str:
     return cleaned
 
 
+# Resolve a unit's measurement category or raise IncompatibleUnitError
 def get_category(unit: str) -> str:
     norm = normalize_unit(unit)
     if norm not in UNIT_CATEGORIES:
@@ -45,6 +50,7 @@ def get_category(unit: str) -> str:
     return UNIT_CATEGORIES[norm][0]
 
 
+# Convert an amount and unit into its base unit value and category
 def to_base_amount(amount: float, unit: str) -> tuple[float, str]:
     norm = normalize_unit(unit)
     if norm not in UNIT_CATEGORIES:
@@ -53,6 +59,7 @@ def to_base_amount(amount: float, unit: str) -> tuple[float, str]:
     return float(amount) * factor, category
 
 
+# Format amounts into human-readable units (kg/g, l/ml, adet)
 def format_amount(amount: float, unit: str) -> tuple[float, str]:
     norm = normalize_unit(unit)
     if norm not in UNIT_CATEGORIES:
@@ -76,6 +83,7 @@ def format_amount(amount: float, unit: str) -> tuple[float, str]:
     return round(value, 2), "adet"
 
 
+# Internal helper to convert mass/volume values to base units for kitchen hints
 def _to_base_amount(amount: float, unit: str | None) -> tuple[float, str, str] | None:
     norm = normalize_unit(unit)
     if norm not in UNIT_CATEGORIES:
@@ -89,6 +97,7 @@ def _to_base_amount(amount: float, unit: str | None) -> tuple[float, str, str] |
     return float(amount) * factor, base_unit, category
 
 
+# Build an approximate cup/tablespoon hint for supported ingredients and locales
 def format_kitchen_hint(name: str, amount: float, unit: str | None, lang: str = "tr") -> str | None:
     if amount is None or float(amount) <= 0:
         return None
@@ -114,13 +123,13 @@ def format_kitchen_hint(name: str, amount: float, unit: str | None, lang: str = 
     cup_label = "su bardağı" if lang == "tr" else "cups"
     tbsp_label = "yemek kaşığı" if lang == "tr" else "tbsp"
 
+    # Combine half-cup increments with rounded tablespoon remainders
     if cups >= 0.5:
         base_cups = int(cups * 2) / 2.0
         remainder = max(0.0, base_amount - (base_cups * cup_size))
         tbsp_raw = remainder / tbsp_size
         tbsp_rounded = round(tbsp_raw * 2) / 2.0
 
-        # Kaşık kısmı 1 bardağa tamamlanıyorsa bardağı 0.5 artır
         if tbsp_rounded * tbsp_size >= cup_size * 0.9:
             base_cups += 0.5
             tbsp_rounded = 0.0
@@ -133,6 +142,7 @@ def format_kitchen_hint(name: str, amount: float, unit: str | None, lang: str = 
             return f"{prefix}{cup_part} + {tbsp_rounded:g} {tbsp_label}"
         return f"{prefix}{cup_part}"
 
+    # Fall back to tablespoon-only estimates for smaller quantities
     tbsp = base_amount / tbsp_size
     if tbsp < 0.5:
         return None
