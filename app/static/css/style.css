@@ -639,68 +639,72 @@ a:focus-visible {
 }
 
 /* Compact phone navbar, timer bubble, and popover alignment */
-@media (max-width: 600px) {
-    .navbar,
-    .topbar {
-        padding: 10px max(12px, env(safe-area-inset-left)) 10px max(12px, env(safe-area-inset-right));
-        gap: 8px;
-    }
 
-    .nav-right {
-        width: 100%;
-        justify-content: space-between;
-        gap: 6px;
+    @media (max-width: 600px) {
+        .navbar,
+        .topbar {
+            padding: 10px max(12px, env(safe-area-inset-left)) 10px max(12px, env(safe-area-inset-right));
+            gap: 8px;
+        }
+    
+        .nav-right {
+            width: 100%;
+            flex-wrap: nowrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+    
+        .nav-divider {
+            display: none;
+        }
+    
+        .nav-timer {
+            flex: 0 0 auto;
+            justify-content: flex-start;
+            gap: 4px;
+            padding: 5px 8px;
+        }
+    
+        .timer-time-btn {
+            font-size: 0.8rem;
+            padding: 2px 2px;
+            font-variant-numeric: tabular-nums;
+        }
+    
+        .timer-btn {
+            padding: 4px 5px;
+            font-size: 0.78rem;
+        }
+    
+        .nav-pill {
+            flex: 1 1 auto;
+            min-width: 0;
+            justify-content: center;
+            padding: 5px 8px;
+            font-size: 0.76rem;
+            gap: 4px;
+            white-space: nowrap;
+        }
+    
+        .lang-switch {
+            flex-shrink: 0;
+            gap: 3px;
+        }
+    
+        .lang-pill {
+            padding: 5px 8px;
+            font-size: 0.75rem;
+        }
+    
+        .timer-popover {
+            position: fixed;
+            left: max(12px, env(safe-area-inset-left));
+            right: max(12px, env(safe-area-inset-right));
+            width: auto;
+            max-width: none;
+        }
     }
-
-    .nav-divider {
-        display: none;
-    }
-
-    .nav-timer {
-        flex: 1 1 auto;
-        justify-content: space-between;
-        gap: 4px;
-        padding: 5px 8px;
-        min-width: 0;
-    }
-
-    .timer-time-btn {
-        font-size: 0.82rem;
-        padding: 2px 3px;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .timer-btn {
-        padding: 4px 6px;
-        font-size: 0.8rem;
-    }
-
-    .nav-pill {
-        padding: 5px 10px;
-        font-size: 0.8rem;
-        gap: 5px;
-        flex-shrink: 0;
-    }
-
-    .lang-switch {
-        gap: 4px;
-    }
-
-    .lang-pill {
-        padding: 5px 9px;
-        font-size: 0.78rem;
-    }
-
-    .timer-popover {
-        position: fixed;
-        left: max(12px, env(safe-area-inset-left));
-        right: max(12px, env(safe-area-inset-right));
-        width: auto;
-        max-width: none;
-    }
-}
-
-/* Disables animations and transitions for reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
