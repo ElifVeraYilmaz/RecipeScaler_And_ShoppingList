@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
+    {# Root container holding the active language for client-side state synchronization #}
     <div id="shoppingListApp" data-lang="{{ lang }}">
         <h1>{{ t.shopping_heading }}</h1>
 
+        {# Normalize unit labels between Turkish and English display forms #}
         {% set unit_map = {
             "adet": "pcs" if lang == "en" else "adet",
             "pcs": "pcs" if lang == "en" else "adet",
@@ -13,6 +15,7 @@
         } %}
 
         {% if items or grouped_items %}
+            {# Consolidated shopping list merging matching ingredients across selected recipes #}
             {% if items %}
                 <section class="recipe-group-card" data-merged-list="true">
                     <h2>
@@ -47,6 +50,7 @@
                 </section>
             {% endif %}
 
+            {# Recipe-grouped shopping lists showing per-recipe ingredient breakdowns #}
             {% if grouped_items %}
                 <div class="shopping-groups">
                     {% for group in grouped_items %}
@@ -88,6 +92,7 @@
                 </div>
             {% endif %}
 
+            {# Action to clear all selected recipes from the server session #}
             <div class="actions">
                 <form method="post" action="{{ url_for('main.clear_shopping_list') }}">
                     <button class="btn btn-secondary" type="submit">{{ t.clear_list_btn }}</button>
@@ -99,15 +104,18 @@
     </div>
 
     <script>
+        // Shared localStorage key and locale flag synced with the drawer component
         const STORAGE_KEY = "checkedShoppingItemsGrouped_v3";
         const ROOT_EL = document.getElementById("shoppingListApp");
         const IS_EN = ((ROOT_EL && ROOT_EL.dataset.lang) || document.documentElement.lang || "tr") === "en";
 
+        // Format numeric amounts to keep remaining badges compact
         function formatAmount(val) {
             const rounded = Math.round(val * 100) / 100;
             return Number.isInteger(rounded) ? rounded.toFixed(1) : String(rounded);
         }
 
+        // Update strikethrough class and checkbox state on a list item
         function setItemVisualState(li, checked) {
             li.classList.toggle("checked", checked);
             const cb = li.querySelector(".check-box");
@@ -116,6 +124,7 @@
             }
         }
 
+        // Recompute consolidated row states and remaining amounts from recipe checkboxes
         function recomputeAllMergedStates() {
             const mergedItems = Array.from(document.querySelectorAll('.shopping-item[data-scope="merged"]'));
             const recipeItems = Array.from(document.querySelectorAll('.shopping-item[data-scope="recipe"]'));
@@ -171,6 +180,7 @@
             });
         }
 
+        // Handle checkbox toggles, cascade merged checks to recipe rows, and persist state
         function toggleItem(checkbox) {
             const sourceLi = checkbox.closest(".shopping-item");
             if (!sourceLi) return;
@@ -193,6 +203,7 @@
             saveCheckedState();
         }
 
+        // Persist checked item keys to localStorage and notify other tabs/drawers
         function saveCheckedState() {
             const checkedKeys = new Set();
             document.querySelectorAll(".shopping-item").forEach((li) => {
@@ -213,6 +224,7 @@
             }
         }
 
+        // Restore saved checkbox states from localStorage and recalculate merged badges
         function loadCheckedState() {
             let saved = new Set();
             try {
@@ -235,6 +247,7 @@
             recomputeAllMergedStates();
         }
 
+        // Sync initial load and cross-component storage updates
         document.addEventListener("DOMContentLoaded", loadCheckedState);
         window.addEventListener("storage", (e) => {
             if (e.key === STORAGE_KEY) loadCheckedState();
