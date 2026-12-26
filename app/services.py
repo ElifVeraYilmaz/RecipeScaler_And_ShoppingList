@@ -1,20 +1,25 @@
+# Standard library imports for JSON parsing, regex cleanup, paths, and typing
 import json
 import re
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional
 
+# Domain exceptions, models, and unit conversion helpers
 from app.exceptions import InvalidServingsError, RecipeNotFoundError
 from app.models import Ingredient, Recipe
 from app.unit_converter import format_amount, format_kitchen_hint, to_base_amount
 
+# Default location of the JSON recipe catalog
 DEFAULT_DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "recipes.json"
 
+# Canonical base units for each measurement category
 BASE_UNIT_BY_CATEGORY = {
     "mass": "g",
     "volume": "ml",
     "count": "adet",
 }
 
+# Map TR/EN ingredient variants to canonical keys for deduplication and merging
 INGREDIENT_ALIASES = {
     "milk": "milk",
     "süt": "milk",
@@ -49,6 +54,7 @@ INGREDIENT_ALIASES = {
     "cikolata": "chocolate",
 }
 
+# Bilingual search synonyms used when filtering recipes by ingredient
 INGREDIENT_SEARCH_SYNONYMS = {
     "egg": {"egg", "eggs", "yumurta", "yumurtalar"},
     "eggs": {"egg", "eggs", "yumurta", "yumurtalar"},
@@ -81,6 +87,7 @@ INGREDIENT_SEARCH_SYNONYMS = {
     "çikolata": {"chocolate", "çikolata", "cikolata"},
 }
 
+# Localized display names keyed by canonical ingredient identifier
 DISPLAY_NAMES = {
     "milk": {"tr": "Süt", "en": "Milk"},
     "egg": {"tr": "Yumurta", "en": "Eggs"},
@@ -96,6 +103,7 @@ DISPLAY_NAMES = {
     "chocolate": {"tr": "Çikolata", "en": "Chocolate"},
 }
 
+# Localized measurement unit labels for UI rendering
 UNIT_LABELS = {
     "adet": {"tr": "adet", "en": "pcs"},
     "g": {"tr": "g", "en": "g"},
@@ -105,6 +113,7 @@ UNIT_LABELS = {
 }
 
 
+# Load recipes from JSON and convert them into Recipe domain objects
 def load_recipes(data_path: Path = DEFAULT_DATA_PATH) -> List[Recipe]:
     """Load recipes from JSON and convert them into Recipe domain objects."""
     with open(data_path, "r", encoding="utf-8") as file:
@@ -135,6 +144,7 @@ def load_recipes(data_path: Path = DEFAULT_DATA_PATH) -> List[Recipe]:
     return recipes
 
 
+# Return a single recipe by ID, or raise RecipeNotFoundError
 def find_recipe_by_id(recipes: Iterable[Recipe], recipe_id: str) -> Recipe:
     """Return a single recipe by ID, or raise RecipeNotFoundError."""
     for recipe in recipes:
@@ -143,6 +153,7 @@ def find_recipe_by_id(recipes: Iterable[Recipe], recipe_id: str) -> Recipe:
     raise RecipeNotFoundError(f"Recipe not found: {recipe_id}")
 
 
+# Search recipes by ingredient name using a generator and TR/EN synonyms
 def search_recipes_by_ingredient(recipes: List[Recipe], query: str) -> List[Recipe]:
     """Search recipes by ingredient name using a generator and TR/EN synonyms."""
     clean_query = " ".join((query or "").strip().lower().split())
@@ -152,6 +163,7 @@ def search_recipes_by_ingredient(recipes: List[Recipe], query: str) -> List[Reci
     terms = {clean_query}
     terms.update(INGREDIENT_SEARCH_SYNONYMS.get(clean_query, ()))
 
+    # Lazily yield recipes whose ingredients match any expanded search term
     def matching_recipes():
         for recipe in recipes:
             if any(
@@ -164,6 +176,7 @@ def search_recipes_by_ingredient(recipes: List[Recipe], query: str) -> List[Reci
     return list(matching_recipes())
 
 
+# Filter recipes by category key unless 'all' or empty is selected
 def filter_recipes_by_category(recipes: List[Recipe], category: str) -> List[Recipe]:
     """Filter recipes by category key unless 'all' or empty is selected."""
     clean_category = (category or "").strip().lower()
@@ -176,6 +189,7 @@ def filter_recipes_by_category(recipes: List[Recipe], category: str) -> List[Rec
     ]
 
 
+# Normalize ingredient names across TR/EN aliases so duplicates merge
 def _canonical_ingredient_key(name: str) -> str:
     """Normalize ingredient names across TR/EN aliases so duplicates merge."""
     without_notes = re.sub(r"\([^)]*\)", "", name or "")
@@ -183,6 +197,7 @@ def _canonical_ingredient_key(name: str) -> str:
     return INGREDIENT_ALIASES.get(cleaned, cleaned)
 
 
+# Return localized display name for an ingredient when known
 def _format_ingredient_name(canonical_key: str, fallback_name: str, lang: str) -> str:
     """Return localized display name for an ingredient when known."""
     normalized_lang = "en" if lang == "en" else "tr"
@@ -192,12 +207,14 @@ def _format_ingredient_name(canonical_key: str, fallback_name: str, lang: str) -
     return fallback_name.strip()
 
 
+# Public helper to localize an ingredient name for detail views and drawers
 def localize_ingredient_name(name: str, lang: str = "tr") -> str:
     """Public helper to localize an ingredient name for detail views and drawers."""
     canonical_key = _canonical_ingredient_key(name)
     return _format_ingredient_name(canonical_key, name, lang=lang)
 
 
+# Public helper to localize display units (e.g., adet -> pcs in EN)
 def localize_unit(unit: str, lang: str = "tr") -> str:
     """Public helper to localize display units (e.g., adet -> pcs in EN)."""
     cleaned = (unit or "").strip().lower()
@@ -207,6 +224,7 @@ def localize_unit(unit: str, lang: str = "tr") -> str:
     return (unit or "").strip()
 
 
+# Aggregate scaled ingredients by canonical name and unit category (merged or grouped)
 def _accumulate_ingredients(
     selected_items: List[Dict],
     recipe_pool: List[Recipe],
@@ -217,6 +235,7 @@ def _accumulate_ingredients(
     totals: Dict[tuple, Dict] = {}
     groups: Dict[str, Dict] = {}
 
+    # Scale each selected recipe and accumulate base-unit totals
     for selection in selected_items:
         recipe_id = (selection.get("recipe_id") or "").strip()
         recipe = find_recipe_by_id(recipe_pool, recipe_id)
@@ -260,6 +279,7 @@ def _accumulate_ingredients(
     return {"totals": totals, "groups": groups}
 
 
+# Convert accumulated base amounts into formatted, sorted shopping list entries
 def _finalize_items(raw_totals: Dict[tuple, Dict], lang: str) -> List[Dict]:
     """Convert accumulated base amounts into formatted shopping list entries."""
     items: List[Dict] = []
@@ -284,6 +304,7 @@ def _finalize_items(raw_totals: Dict[tuple, Dict], lang: str) -> List[Dict]:
     return items
 
 
+# Merge scaled ingredients from selected recipes into one shopping list
 def build_shopping_list(
     selected_items: List[Dict],
     recipes: Optional[List[Recipe]] = None,
@@ -300,6 +321,7 @@ def build_shopping_list(
     return _finalize_items(aggregated["totals"], lang=lang)
 
 
+# Group scaled ingredients by recipe so each recipe renders in its own box
 def build_shopping_list_grouped(
     selected_items: List[Dict],
     recipes: Optional[List[Recipe]] = None,
