@@ -1,31 +1,38 @@
 from __future__ import annotations
 
+# Standard library imports for dataclasses and type annotations
 from dataclasses import dataclass, field
 from typing import List
 
+# Domain exceptions and unit conversion utilities
 from app.exceptions import IncompatibleUnitError, InvalidServingsError
 from app.unit_converter import get_category, normalize_unit, to_base_amount
 
 
+# Represents a single recipe ingredient with normalized units and arithmetic support
 @dataclass
 class Ingredient:
     name: str
     amount: float
     unit: str
 
+    # Normalize unit representation, validate category, and coerce amount to float
     def __post_init__(self) -> None:
         self.unit = normalize_unit(self.unit)
         get_category(self.unit)
         self.amount = float(self.amount)
 
+    # Scale the ingredient amount by a non-negative multiplier
     def __mul__(self, factor: float) -> Ingredient:
         if factor < 0:
             raise InvalidServingsError("Çarpan negatif olamaz.")
         return Ingredient(name=self.name, amount=self.amount * float(factor), unit=self.unit)
 
+    # Support right-hand multiplication (factor * ingredient)
     def __rmul__(self, factor: float) -> Ingredient:
         return self.__mul__(factor)
 
+    # Combine two ingredients of the same name and compatible unit category into base units
     def __add__(self, other: Ingredient) -> Ingredient:
         if not isinstance(other, Ingredient):
             return NotImplemented
@@ -52,6 +59,7 @@ class Ingredient:
         return Ingredient(name=self.name, amount=total_base, unit="adet")
 
 
+# Represents a recipe with bilingual metadata, ingredients, steps, and scaling support
 @dataclass
 class Recipe:
     id: str
@@ -63,6 +71,7 @@ class Recipe:
     steps_en: List[str] = field(default_factory=list)
     category: str = "other"
 
+    # Return scaled copies of all ingredients for the requested serving count
     def scale(self, target_servings: int) -> List[Ingredient]:
         if target_servings <= 0:
             raise InvalidServingsError("Porsiyon sayısı 0 veya negatif olamaz.")
