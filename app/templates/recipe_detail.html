@@ -1,13 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
+    {# Localized recipe heading with fallback to the default name #}
     <h1>{{ recipe.name_en if lang == 'en' and recipe.name_en else recipe.name }}</h1>
+    {# Default vs. scaled serving counts summary #}
     <p class="muted">{{ t.default_servings }}: {{ recipe.servings }} {{ t.servings }} · {{ t.current_servings }}: {{ target_servings }} {{ t.servings }}</p>
 
+    {# Form to recalculate ingredient amounts for a custom serving count #}
     <form class="search-row" method="get" action="{{ url_for('main.recipe_detail', recipe_id=recipe.id) }}">
         <input type="number" name="servings" min="1" value="{{ target_servings }}">
         <button class="btn" type="submit">{{ t.update_servings_btn }}</button>
     </form>
 
+    {# Scaled ingredients list (prefers localized entries when provided) #}
     <h3>{{ t.ingredients_heading }}</h3>
     <ul>
         {% set display_ingredients = localized_ingredients if localized_ingredients else scaled_ingredients %}
@@ -16,6 +20,7 @@
         {% endfor %}
     </ul>
 
+    {# Ordered preparation steps with English fallback #}
     <h3>{{ t.steps_heading }}</h3>
     {% set display_steps = recipe.steps_en if lang == 'en' and recipe.steps_en else recipe.steps %}
     <ol>
@@ -24,6 +29,7 @@
         {% endfor %}
     </ol>
 
+    {# Add the currently scaled recipe to the session shopping list #}
     <form method="post" action="{{ url_for('main.add_to_shopping_list') }}">
         <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
         <input type="hidden" name="servings" value="{{ target_servings }}">
