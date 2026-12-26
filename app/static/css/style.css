@@ -420,8 +420,16 @@ h2 {
     .nav-timer,
     .nav-pill,
     .lang-pill {
-        padding: 6px 12px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0 12px;
         font-size: 0.86rem;
+        box-sizing: border-box;
+    }
+
+    .lang-pill {
+        min-width: 44px;
+        justify-content: center;
     }
 
     .timer-popover {
@@ -496,7 +504,6 @@ h2 {
 .actions-stacked form button {
     font-family: inherit;
 }
-
 /* Full-page shopping list container, item rows, and checked state */
 .shopping-list {
     list-style: none;
