@@ -145,6 +145,33 @@
     ]
   },
   {
+    "id": "airfryer_souffle",
+    "name": "Airfry'da Sufle",
+    "name_en": "Air Fryer Souffle",
+    "category": "dessert",
+    "servings": 2,
+    "ingredients": [
+      {"name": "Yumurta", "amount": 1, "unit": "adet"},
+      {"name": "Şeker", "amount": 50, "unit": "g"},
+      {"name": "Süt", "amount": 50, "unit": "ml"},
+      {"name": "Un", "amount": 60, "unit": "g"},
+      {"name": "Şekerli Vanilin", "amount": 2.5, "unit": "g"},
+      {"name": "Kabartma Tozu", "amount": 2.5, "unit": "g"},
+      {"name": "Kakao", "amount": 10, "unit": "g"},
+      {"name": "Sıvı Yağ", "amount": 50, "unit": "ml"}
+    ],
+    "steps": [
+      "Yumurta ve şekeri bir kaba koyup çırpın.",
+      "Süt, yağ ve elenmiş unu ekleyip çırpın.",
+      "Kakao, vanilin ve kabartma tozunu ekleyip karıştırın ve Airfry'da 155°C'de 10 dk pişirin."
+    ],
+    "steps_en": [
+      "Whisk the egg and sugar in a bowl.",
+      "Add the milk, oil, and sifted flour, then whisk.",
+      "Stir in the cocoa powder, vanilla sugar, and baking powder, then bake in an air fryer at 155°C for 10 minutes."
+    ]
+  },
+  {
     "id": "rice_pudding",
     "name": "Sütlaç",
     "name_en": "Rice Pudding",

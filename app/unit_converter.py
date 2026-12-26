@@ -27,6 +27,13 @@ KITCHEN_RATIOS = {
     "zeytinyagi": {"category": "volume", "cup": 190.0, "tbsp": 13.0},
     "oil": {"category": "volume", "cup": 190.0, "tbsp": 13.0},
     "olive oil": {"category": "volume", "cup": 190.0, "tbsp": 13.0},
+    "kakao": {"category": "mass", "cup": 100.0, "tbsp": 10.0},
+    "cocoa": {"category": "mass", "cup": 100.0, "tbsp": 10.0},
+    "cocoa powder": {"category": "mass", "cup": 100.0, "tbsp": 10.0},
+    "şekerli vanilin": {"category": "mass", "cup": 200.0, "tbsp": 15.0},
+    "vanilla sugar": {"category": "mass", "cup": 200.0, "tbsp": 15.0},
+    "kabartma tozu": {"category": "mass", "cup": 180.0, "tbsp": 12.0},
+    "baking powder": {"category": "mass", "cup": 180.0, "tbsp": 12.0},
 }
 
 

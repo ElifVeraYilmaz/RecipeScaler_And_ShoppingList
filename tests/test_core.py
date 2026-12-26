@@ -4,11 +4,12 @@ import pytest
 # Domain exceptions and core models under test
 from app.exceptions import IncompatibleUnitError, InvalidServingsError, RecipeNotFoundError
 from app.models import Ingredient, Recipe
-# Service-layer search and shopping list builders
+# Service-layer search, loader, and shopping list builders
 from app.services import (
     build_shopping_list,
     build_shopping_list_grouped,
     find_recipe_by_id,
+    load_recipes,
     search_recipes_by_ingredient,
 )
 # Unit formatting and kitchen-hint helpers
@@ -166,3 +167,20 @@ def test_build_shopping_list_invalid_servings():
     )
     with pytest.raises(InvalidServingsError):
         build_shopping_list([{"recipe_id": "r1", "servings": 0}], recipes=[recipe])
+
+
+# Verify Air Fryer Souffle loads from JSON and scales servings cleanly
+def test_airfryer_souffle_scaling():
+    recipes = load_recipes()
+    souffle = find_recipe_by_id(recipes, "airfryer_souffle")
+    assert souffle.name_en == "Air Fryer Souffle"
+    assert souffle.servings == 2
+
+    scaled = souffle.scale(4)
+    egg = next(i for i in scaled.ingredients if i.name.lower() == "yumurta")
+    flour = next(i for i in scaled.ingredients if i.name.lower() == "un")
+    cocoa = next(i for i in scaled.ingredients if i.name.lower() == "kakao")
+
+    assert egg.amount == 2
+    assert flour.amount == 120
+    assert cocoa.amount == 20
