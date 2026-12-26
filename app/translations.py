@@ -72,6 +72,35 @@ UNIT_LABELS = {
     "l": {"tr": "l", "en": "l"},
 }
 
+# Localized ingredient display names keyed by normalized lowercase name
+INGREDIENT_LABELS = {
+    "yumurta": {"tr": "Yumurta", "en": "Eggs"},
+    "egg": {"tr": "Yumurta", "en": "Eggs"},
+    "eggs": {"tr": "Yumurta", "en": "Eggs"},
+    "şeker": {"tr": "Şeker", "en": "Sugar"},
+    "toz şeker": {"tr": "Toz Şeker", "en": "Sugar"},
+    "sugar": {"tr": "Şeker", "en": "Sugar"},
+    "süt": {"tr": "Süt", "en": "Milk"},
+    "milk": {"tr": "Süt", "en": "Milk"},
+    "un": {"tr": "Un", "en": "Flour"},
+    "flour": {"tr": "Un", "en": "Flour"},
+    "şekerli vanilin": {"tr": "Şekerli Vanilin", "en": "Vanilla Sugar"},
+    "vanilla sugar": {"tr": "Şekerli Vanilin", "en": "Vanilla Sugar"},
+    "kabartma tozu": {"tr": "Kabartma Tozu", "en": "Baking Powder"},
+    "baking powder": {"tr": "Kabartma Tozu", "en": "Baking Powder"},
+    "kakao": {"tr": "Kakao", "en": "Cocoa Powder"},
+    "cocoa": {"tr": "Kakao", "en": "Cocoa Powder"},
+    "cocoa powder": {"tr": "Kakao", "en": "Cocoa Powder"},
+    "sıvı yağ": {"tr": "Sıvı Yağ", "en": "Vegetable Oil"},
+    "yağ": {"tr": "Yağ", "en": "Oil"},
+    "oil": {"tr": "Yağ", "en": "Oil"},
+    "vegetable oil": {"tr": "Sıvı Yağ", "en": "Vegetable Oil"},
+    "tereyağı": {"tr": "Tereyağı", "en": "Butter"},
+    "butter": {"tr": "Tereyağı", "en": "Butter"},
+    "su": {"tr": "Su", "en": "Water"},
+    "water": {"tr": "Su", "en": "Water"},
+}
+
 
 # Normalize session language code, falling back to Turkish
 def get_lang(session_lang: str | None) -> str:
@@ -90,3 +119,13 @@ def localize_unit_label(unit: str | None, lang: str | None) -> str:
     if cleaned in UNIT_LABELS:
         return UNIT_LABELS[cleaned][current_lang]
     return (unit or "").strip()
+
+
+# Return a localized ingredient name, falling back to the trimmed raw name
+def localize_ingredient_name(name: str | None, lang: str | None) -> str:
+    cleaned = (name or "").strip()
+    key = " ".join(cleaned.lower().split())
+    current_lang = get_lang(lang)
+    if key in INGREDIENT_LABELS:
+        return INGREDIENT_LABELS[key][current_lang]
+    return cleaned

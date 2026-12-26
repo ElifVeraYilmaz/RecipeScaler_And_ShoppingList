@@ -16,6 +16,8 @@ from app.services import (
 )
 # Language normalization helper
 from app.translations import get_lang
+# Amount formatting helper
+from app.unit_converter import format_amount
 
 # Main application blueprint
 bp = Blueprint("main", __name__)
@@ -39,6 +41,15 @@ def _normalize_multi_query(raw_query: str) -> str:
             seen.add(key)
             unique_parts.append(part)
     return ", ".join(unique_parts)
+
+
+# Format numbers so whole values have no ".0" and decimals keep only needed digits
+def _format_clean_amount(amount: float, unit: str) -> int | float:
+    formatted_val, _ = format_amount(amount, unit)
+    val = float(formatted_val)
+    if abs(val - round(val)) < 1e-9:
+        return int(round(val))
+    return round(val, 2)
 
 
 # Home page: supports multi-ingredient search and category filtering
@@ -94,7 +105,7 @@ def recipe_detail(recipe_id: str):
     localized_ingredients = [
         {
             "name": localize_ingredient_name(ing.name, lang=lang),
-            "amount": ing.amount,
+            "amount": _format_clean_amount(ing.amount, ing.unit),
             "unit": localize_unit(ing.unit, lang=lang),
         }
         for ing in scaled_ingredients
@@ -135,6 +146,15 @@ def shopping_list():
         grouped_items = build_shopping_list_grouped(selected_items, recipes=recipes, lang=lang)
     except (RecipeNotFoundError, InvalidServingsError) as exc:
         return render_template("error.html", message=str(exc)), 400
+
+    for item in merged_items:
+        if "amount" in item and "unit" in item:
+            item["amount"] = _format_clean_amount(item["amount"], item["unit"])
+
+    for group in grouped_items:
+        for item in group.get("items", []):
+            if "amount" in item and "unit" in item:
+                item["amount"] = _format_clean_amount(item["amount"], item["unit"])
 
     return render_template(
         "shopping_list.html",

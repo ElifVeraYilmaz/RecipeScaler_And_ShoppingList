@@ -16,7 +16,10 @@
     <ul>
         {% set display_ingredients = localized_ingredients if localized_ingredients else scaled_ingredients %}
         {% for ing in display_ingredients %}
-            <li>{{ ing.name }}: {{ ing.amount | round(2) }} {{ ing.unit }}</li>
+            {% set amt = ing.amount | float %}
+            {% set is_whole = (amt - (amt | round(0, 'common') | float)) | abs < 1e-9 %}
+            {% set shown_amt = (amt | round(0, 'common') | int) if is_whole else (('%g' % (amt | round(2))) ) %}
+            <li>{{ ing.name }}: {{ shown_amt }} {{ ing.unit }}</li>
         {% endfor %}
     </ul>
 

@@ -1,5 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
+    {# Format numbers without trailing .0 while keeping fractional/half values clean #}
+    {% macro fmt_num(val) -%}
+        {%- set num = val | float -%}
+        {%- set rounded_int = num | round(0, 'common') | float -%}
+        {%- if (num - rounded_int) | abs < 1e-9 -%}
+            {{ rounded_int | int }}
+        {%- else -%}
+            {{ '%g' % (num | round(2)) }}
+        {%- endif -%}
+    {%- endmacro %}
+
     {# Root container holding the active language for client-side state synchronization #}
     <div id="shoppingListApp" data-lang="{{ lang }}">
         <h1>{{ t.shopping_heading }}</h1>
@@ -28,6 +39,7 @@
                             {% set display_unit = unit_map.get(raw_unit, item.unit) %}
                             {% set item_name = (item.name or '') | lower | trim %}
                             {% set merge_key = item_name ~ '::' ~ canon_unit %}
+                            {% set clean_amount = fmt_num(item.amount) | trim %}
                             <li class="shopping-item"
                                 data-scope="merged"
                                 data-amount="{{ item.amount }}"
@@ -37,7 +49,7 @@
                                 <label>
                                     <input type="checkbox" class="check-box" onchange="toggleItem(this)">
                                     <span>
-                                        <span class="item-main-text">{{ item.name }}: {{ item.amount }} {{ display_unit }}</span>
+                                        <span class="item-main-text">{{ item.name }}: {{ clean_amount }} {{ display_unit }}</span>
                                         <small class="muted remaining-badge" style="display:none;"></small>
                                         {% if item.kitchen_hint %}
                                             <small class="muted">({{ item.kitchen_hint }})</small>
@@ -69,6 +81,7 @@
                                     {% set display_unit = unit_map.get(raw_unit, item.unit) %}
                                     {% set item_name = (item.name or '') | lower | trim %}
                                     {% set merge_key = item_name ~ '::' ~ canon_unit %}
+                                    {% set clean_amount = fmt_num(item.amount) | trim %}
                                     <li class="shopping-item"
                                         data-scope="recipe"
                                         data-amount="{{ item.amount }}"
@@ -78,7 +91,7 @@
                                         <label>
                                             <input type="checkbox" class="check-box" onchange="toggleItem(this)">
                                             <span>
-                                                <span class="item-main-text">{{ item.name }}: {{ item.amount }} {{ display_unit }}</span>
+                                                <span class="item-main-text">{{ item.name }}: {{ clean_amount }} {{ display_unit }}</span>
                                                 {% if item.kitchen_hint %}
                                                     <small class="muted">({{ item.kitchen_hint }})</small>
                                                 {% endif %}
@@ -109,10 +122,10 @@
         const ROOT_EL = document.getElementById("shoppingListApp");
         const IS_EN = ((ROOT_EL && ROOT_EL.dataset.lang) || document.documentElement.lang || "tr") === "en";
 
-        // Format numeric amounts to keep remaining badges compact
+        // Format numeric amounts without trailing .0 while keeping fractional values
         function formatAmount(val) {
             const rounded = Math.round(val * 100) / 100;
-            return Number.isInteger(rounded) ? rounded.toFixed(1) : String(rounded);
+            return Number.isInteger(rounded) ? String(rounded) : String(rounded);
         }
 
         // Update strikethrough class and checkbox state on a list item
