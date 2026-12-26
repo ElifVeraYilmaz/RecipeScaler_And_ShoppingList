@@ -1,3 +1,4 @@
+# Localized UI strings keyed by language code ("tr" and "en")
 TRANSLATIONS = {
     "tr": {
         "brand": "CUZINY",
@@ -61,6 +62,7 @@ TRANSLATIONS = {
     },
 }
 
+# Display labels for normalized and alias measurement units
 UNIT_LABELS = {
     "adet": {"tr": "adet", "en": "pcs"},
     "pcs": {"tr": "adet", "en": "pcs"},
@@ -71,14 +73,17 @@ UNIT_LABELS = {
 }
 
 
+# Normalize session language code, falling back to Turkish
 def get_lang(session_lang: str | None) -> str:
     return session_lang if session_lang in TRANSLATIONS else "tr"
 
 
+# Return the translation dictionary for the active or fallback language
 def get_translations(lang: str) -> dict[str, str]:
     return TRANSLATIONS[get_lang(lang)]
 
 
+# Return a localized unit string, falling back to the trimmed raw unit
 def localize_unit_label(unit: str | None, lang: str | None) -> str:
     cleaned = (unit or "").strip().lower()
     current_lang = get_lang(lang)
