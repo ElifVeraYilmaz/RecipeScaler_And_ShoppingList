@@ -2,6 +2,8 @@
    BASE & LAYOUT
    ======================================== */
 
+
+/* Base page typography, colors, and horizontal overflow control */
    body {
     position: relative;
     overflow-x: hidden;
@@ -12,6 +14,8 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
 }
+
+/* Fixed decorative leaf background layer behind page content */
 
 body::before {
     content: "";
@@ -26,7 +30,7 @@ body::before {
     opacity: 0.85;
 }
 
-/* Üst Bar (base.html .navbar ve eski .topbar uyumlu) */
+/* Sticky top navigation bar (supports both .navbar and legacy .topbar) */
 .navbar,
 .topbar {
     display: flex;
@@ -42,6 +46,8 @@ body::before {
     gap: 14px;
     flex-wrap: wrap;
 }
+
+/* Brand wordmark styling and responsive serif typography */
 
 .brand,
 .topbar a.brand {
@@ -60,6 +66,8 @@ body::before {
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
+/* Decorative leaf icon positioned beside the brand name */
+
 .brand-leaf {
     height: 1.65em;
     width: auto;
@@ -70,6 +78,7 @@ body::before {
     margin-right: -2px;
     pointer-events: none;
 }
+
 
 .brand:hover,
 .topbar a.brand:hover {
@@ -88,6 +97,8 @@ body::before {
 .topbar a:hover {
     color: #286b50;
 }
+
+/* Right-side navigation controls (timer, drawer trigger, language switch) */
 
 .nav-right {
     display: flex;
@@ -118,6 +129,8 @@ body::before {
     font-weight: 600;
 }
 
+/* Timer control buttons and primary active state */
+
 .timer-btn {
     border: none;
     background: transparent;
@@ -133,6 +146,8 @@ body::before {
     color: #fff;
 }
 
+/* Language switcher layout and active pill highlight */
+
 .lang-switch {
     display: flex;
     gap: 6px;
@@ -144,14 +159,14 @@ body::before {
     border-color: #236442;
 }
 
-/* Ana Kapsayıcı */
+/* Main centered content container */
 .container {
     max-width: 1180px;
     margin: 36px auto;
     padding: 0 24px;
 }
 
-/* Başlıklar */
+/* Global heading and hero title typography */
 h1, h2, h3 {
     color: #252923;
     letter-spacing: -0.6px;
@@ -176,6 +191,8 @@ h1,
     margin-right: 0.04em;
 }
 
+/* Decorative leaf sprout anchored above the letter "i" in the hero title */
+
 .leaf-i {
     position: relative;
     display: inline-block;
@@ -195,7 +212,7 @@ h1,
 h2 {
     font-weight: 700;
 }
-
+/* Italic serif subtitle below the main hero heading */
 .hero-subtitle {
     font-family: "Playfair Display", Georgia, serif;
     font-style: italic;
@@ -208,7 +225,7 @@ h2 {
     max-width: none;
 }
 
-/* Arama Alanı */
+/* Search bar row and rounded input focus styling */
 .search-row {
     display: flex;
     gap: 12px;
@@ -237,7 +254,7 @@ h2 {
     box-shadow: 0 0 0 3px rgba(40, 107, 80, 0.10);
 }
 
-/* Çoklu Malzeme Arama Baloncukları (Chips) */
+/* Multi-ingredient search filter chips and remove buttons */
 .ingredient-chips-bar {
     display: none;
     flex-wrap: wrap;
@@ -294,7 +311,7 @@ h2 {
     opacity: 1;
 }
 
-/* Butonlar */
+/* Reusable button variants (primary, pill, secondary, full-width) */
 .btn {
     padding: 11px 19px;
     border: 1px solid #286b50;
@@ -339,7 +356,7 @@ h2 {
     box-sizing: border-box;
 }
 
-/* Kategori Hapları */
+/* Category filter pill bar and active/hover states */
 .category-bar {
     display: flex;
     flex-wrap: wrap;
@@ -369,7 +386,7 @@ h2 {
     border-color: #236442;
 }
 
-/* Kart Grid'i (4 Sütun) */
+/* Responsive 4-column recipe card grid (collapses to 2 columns on tablets) */
 .grid,
 .grid-4 {
     display: grid;
@@ -383,7 +400,7 @@ h2 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-
+/* Recipe card surface, subtle glass effect, and hover elevation */
 .card {
     background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(4px);
@@ -423,7 +440,7 @@ h2 {
 .small-meta {
     margin-bottom: 16px;
 }
-
+/* Flexible card action button groups and embedded forms */
 .actions {
     display: flex;
     gap: 10px;
@@ -450,7 +467,7 @@ h2 {
     font-family: inherit;
 }
 
-/* Alışveriş Listesi */
+/* Full-page shopping list container, item rows, and checked state */
 .shopping-list {
     list-style: none;
     padding: 0;
@@ -504,7 +521,7 @@ h2 {
     text-decoration: none;
 }
 
-/* Gruplanmış Tarif Kartları */
+/* Grouped recipe cards layout on the shopping list page */
 .shopping-groups {
     display: grid;
     gap: 24px;
@@ -529,7 +546,7 @@ section.recipe-group-card[data-merged-list="true"] {
     margin: 0 0 14px;
 }
 
-/* Form elemanları & Erişilebilirlik */
+/* Form font inheritance and keyboard focus-visible accessibility outlines */
 input, select, textarea {
     font-family: inherit;
 }
@@ -543,7 +560,7 @@ a:focus-visible {
     outline-offset: 3px;
 }
 
-/* Mobil Uyumluluk */
+/* Mobile responsive layout adjustments */
 @media (max-width: 768px) {
     .navbar,
     .topbar {
@@ -590,7 +607,7 @@ a:focus-visible {
         text-align: center;
     }
 }
-
+/* Disables animations and transitions for reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -605,6 +622,8 @@ a:focus-visible {
 /* ========================================
    RECIPE DETAIL PAGE
    ======================================== */
+
+   /* Spacing and card-like list styling for the recipe detail page */
 
 .container > .muted {
     font-size: 16px;
@@ -653,7 +672,7 @@ a:focus-visible {
 .container > form:not(.search-row) {
     margin-top: 24px;
 }
-
+/* Compact mobile adjustments for the recipe detail page */
 @media (max-width: 600px) {
     .container > ul,
     .container > ol {
@@ -672,7 +691,8 @@ a:focus-visible {
 /* ========================================
    TIMER ACTIVE, FEEDBACK & POPOVER
    ======================================== */
-
+   
+/* Kitchen timer active glow state, pulse animation, and button feedback */
 .nav-timer {
     position: relative;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
@@ -722,7 +742,7 @@ a:focus-visible {
 .timer-time-btn:hover {
     background: rgba(35, 100, 66, 0.1);
 }
-
+/* Custom timer dropdown popover, preset chips, and min/sec inputs */
 .timer-popover {
     display: none;
     position: absolute;
@@ -817,6 +837,7 @@ a:focus-visible {
    SHOPPING NOTEBOOK DRAWER (STEP 3 & 4)
    ======================================== */
 
+/* Semi-transparent backdrop overlay for the slide-over shopping drawer */
 .drawer-backdrop {
     position: fixed;
     inset: 0;
@@ -830,7 +851,7 @@ a:focus-visible {
 .drawer-backdrop.is-open {
     opacity: 1;
 }
-
+/* Slide-over shopping list drawer panel and open transition */
 .shopping-drawer {
     position: fixed;
     top: 0;
@@ -849,7 +870,7 @@ a:focus-visible {
     transform: translateX(0);
     pointer-events: auto;
 }
-
+/* Lined notebook paper aesthetic with vertical margin line */
 .notebook-sheet {
     height: 100%;
     display: flex;
@@ -862,7 +883,7 @@ a:focus-visible {
     box-shadow: -12px 18px 40px rgba(24, 38, 29, 0.16);
     overflow: hidden;
 }
-
+/* Drawer header bar, title, subtitle, and close button */
 .notebook-header {
     display: flex;
     align-items: flex-start;
@@ -895,7 +916,7 @@ a:focus-visible {
     cursor: pointer;
     font-size: 1rem;
 }
-
+/* Scrollable notebook body, grouped items, and checkbox rows */
 .notebook-lines {
     flex: 1;
     overflow-y: auto;
@@ -957,7 +978,7 @@ a:focus-visible {
     color: #6b766d;
     font-style: italic;
 }
-
+/* Toast-style confirmation banner for copy/share actions */
 .drawer-share-notice {
     margin: 0 18px 6px 52px;
     padding: 6px 12px;
@@ -967,7 +988,7 @@ a:focus-visible {
     font-size: 0.82rem;
     font-weight: 600;
 }
-
+/* Action bar with copy, PNG export, and WhatsApp share chips */
 .notebook-share-bar {
     display: flex;
     gap: 8px;
@@ -1001,7 +1022,7 @@ a:focus-visible {
 .share-chip.primary:hover {
     background: #1b4f34;
 }
-
+/* Drawer footer with clear list button and full-page link */
 .notebook-footer {
     display: flex;
     align-items: center;
