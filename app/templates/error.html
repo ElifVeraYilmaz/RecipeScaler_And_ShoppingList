@@ -1,4 +1,6 @@
+{# Error page extending the shared base layout #}
 {% extends "base.html" %}
+{# Main error message and navigation link back to the home page #}
 {% block content %}
     <h1>{{ t.error_heading }}</h1>
     <p>{{ message }}</p>
