@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="{{ lang }}">
-    <!-- Page metadata, Google Fonts, and main stylesheet -->
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -11,14 +10,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<!-- Body stores active language and UI labels as data attributes for JavaScript -->
 <body
     data-lang="{{ lang }}"
     data-brand="{{ t.brand }}"
     data-nav-shopping-list="{{ t.nav_shopping_list }}"
-> <!-- Sticky top navigation bar with brand logo, timer, drawer toggle, and language switcher -->
+>
     <header class="navbar">
-        <!-- Brand logo link back to the home page -->
         <a class="brand" href="{{ url_for('main.index') }}">
             <img
                 class="brand-leaf"
@@ -28,19 +25,16 @@
             >
             <span>{{ t.brand }}</span>
         </a>
-<!-- Right-side navigation controls -->
+
         <div class="nav-right">
-            <!-- Interactive kitchen timer widget with display, controls, and custom duration popover -->
             <div class="nav-timer" id="nav-timer" aria-label="{% if lang == 'tr' %}Mutfak zamanlayıcısı{% else %}Kitchen timer{% endif %}">
                 <span class="timer-clock-icon" aria-hidden="true">⏱</span>
                 <button type="button" class="timer-time-btn" id="timer-display" onclick="toggleTimerPopover()" title="{% if lang == 'tr' %}Süre ayarla{% else %}Set duration{% endif %}">00:15:00</button>
                 <button type="button" id="timer-toggle-btn" class="timer-btn primary" onclick="toggleTimer()" title="{{ t.timer_start_btn }}" aria-pressed="false">▶</button>
                 <button type="button" class="timer-btn" onclick="resetTimer()" title="{% if lang == 'tr' %}Sıfırla{% else %}Reset{% endif %}">↻</button>
 
-<!-- Dropdown popover containing preset timer buttons and custom min/sec inputs -->
                 <div class="timer-popover" id="timer-popover" role="dialog" aria-label="{% if lang == 'tr' %}Özel zamanlayıcı süresi{% else %}Custom timer duration{% endif %}">
                     <div class="timer-presets">
-                        <!-- Button that opens the slide-over shopping list notebook drawer -->
                         <button type="button" class="preset-chip" onclick="applyTimerDuration(5, 0)">5 {{ t.timer_min_short }}</button>
                         <button type="button" class="preset-chip" onclick="applyTimerDuration(10, 0)">10 {{ t.timer_min_short }}</button>
                         <button type="button" class="preset-chip" onclick="applyTimerDuration(15, 0)">15 {{ t.timer_min_short }}</button>
@@ -74,23 +68,22 @@
             </button>
 
             <span class="nav-divider"></span>
-<!-- Language switcher links (TR / EN) -->
+
             <div class="lang-switch">
                 <a class="lang-pill {{ 'active' if lang == 'tr' else '' }}" href="{{ url_for('main.set_language', lang='tr') }}">TR</a>
                 <a class="lang-pill {{ 'active' if lang == 'en' else '' }}" href="{{ url_for('main.set_language', lang='en') }}">EN</a>
             </div>
         </div>
     </header>
-<!-- Main page content injected by child templates -->
+
     <main class="container">
         {% block content %}{% endblock %}
     </main>
-<!-- Semi-transparent backdrop overlay for closing the drawer on outside click -->
+
     <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeShoppingDrawer()" hidden></div>
-<!-- Slide-over shopping list notebook drawer -->
+
     <aside class="shopping-drawer" id="shopping-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
         <div class="notebook-sheet">
-            <!-- Drawer header with title, subtitle, and close button -->
             <div class="notebook-header">
                 <div>
                     <h2 id="drawer-title">📓 {{ t.nav_shopping_list }}</h2>
@@ -98,11 +91,11 @@
                 </div>
                 <button type="button" class="drawer-close-btn" id="drawer-close-btn" onclick="closeShoppingDrawer()" aria-label="Close">✕</button>
             </div>
-<!-- Scrollable area populated dynamically with grouped shopping list items -->
+
             <div class="notebook-lines" id="drawer-body">
-                <p class="muted">{% if lang == "tr" %}Yükleniyor...{% else %}Loading...{% endif %}</p>
+                <div class="notebook-empty">{% if lang == "tr" %}Yükleniyor...{% else %}Loading...{% endif %}</div>
             </div>
-<!-- Share actions: copy to clipboard, download PNG card, and send via WhatsApp -->
+
             <div class="notebook-share-bar" id="drawer-share-bar">
                 <button type="button" class="share-chip" id="share-copy-btn" onclick="copyDrawerList()">
                     📋 {% if lang == "tr" %}Kopyala{% else %}Copy{% endif %}
@@ -114,7 +107,7 @@
                     💬 WhatsApp
                 </button>
             </div>
-<!-- Drawer footer with clear list button and link to the full shopping list page -->
+
             <div class="notebook-footer" id="drawer-footer">
                 <button type="button" class="btn btn-secondary drawer-clear-btn" id="drawer-clear-btn" onclick="clearShoppingDrawer()">
                     {% if lang == "tr" %}Listeyi Temizle{% else %}Clear List{% endif %}
@@ -127,12 +120,10 @@
     </aside>
 
     <script>
-        // Read active language and brand labels passed from HTML data attributes
         const APP_LANG = document.body.dataset.lang === "en" ? "en" : "tr";
         const APP_BRAND = document.body.dataset.brand || "CUZINY";
         const APP_SHOPPING_TITLE = document.body.dataset.navShoppingList || "Shopping List";
 
-// Localized UI messages for the timer and shopping drawer
         const UI_TEXT = APP_LANG === "tr" ? {
             emptyDrawer: "Henüz alışveriş listesine tarif eklenmedi.",
             loadError: "Liste yüklenemedi.",
@@ -163,12 +154,19 @@
             timerPauseTitle: "Pause"
         };
 
-// Kitchen timer state (defaults to 15 minutes)
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
         const DEFAULT_TIMER_SECONDS = 15 * 60;
         let timerSeconds = DEFAULT_TIMER_SECONDS;
         let timerInterval = null;
 
-// Format remaining seconds as HH:MM:SS and update the navbar display
         function updateTimerUI() {
             const display = document.getElementById("timer-display");
             if (!display) return;
@@ -178,7 +176,6 @@
             display.textContent = `${hrs}:${mins}:${secs}`;
         }
 
-// Toggle active glow styling and play/pause icon state for the timer
         function setTimerRunningUI(isRunning) {
             const wrapper = document.getElementById("nav-timer");
             const btn = document.getElementById("timer-toggle-btn");
@@ -189,7 +186,6 @@
             btn.setAttribute("aria-pressed", String(isRunning));
         }
 
-// Keep the custom minutes/seconds input fields in sync with the current timer value
         function syncTimerInputs(totalSeconds) {
             const safeTotal = Math.max(0, Number(totalSeconds) || 0);
             const mins = Math.floor(safeTotal / 60);
@@ -200,7 +196,6 @@
             if (secInput) secInput.value = secs;
         }
 
-// Play a repeating three-note chime via Web Audio API when the timer ends
         function playGentleChime() {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return;
@@ -210,35 +205,26 @@
                 { freq: 880.00, offset: 0.18 },
                 { freq: 1046.50, offset: 0.36 },
             ];
-            const repeats = 3;
-
-            for (let r = 0; r < repeats; r++) {
+            for (let r = 0; r < 3; r++) {
                 const cycleStart = ctx.currentTime + r * 0.95;
                 pattern.forEach(({ freq, offset }) => {
                     const start = cycleStart + offset;
-
                     const osc = ctx.createOscillator();
                     const overtone = ctx.createOscillator();
                     const gain = ctx.createGain();
-
                     osc.type = "triangle";
                     osc.frequency.setValueAtTime(freq, start);
-
                     overtone.type = "sine";
                     overtone.frequency.setValueAtTime(freq * 2, start);
-
                     gain.gain.setValueAtTime(0.001, start);
                     gain.gain.exponentialRampToValueAtTime(0.35, start + 0.02);
                     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
-
                     const overtoneGain = ctx.createGain();
                     overtoneGain.gain.setValueAtTime(0.12, start);
-
                     osc.connect(gain);
                     overtone.connect(overtoneGain);
                     overtoneGain.connect(gain);
                     gain.connect(ctx.destination);
-
                     osc.start(start);
                     overtone.start(start);
                     osc.stop(start + 0.6);
@@ -247,12 +233,10 @@
             }
         }
 
-// Keep the timer popover aligned within narrow mobile/tablet viewports
         function positionTimerPopover() {
             const pop = document.getElementById("timer-popover");
             const anchor = document.getElementById("nav-timer");
             if (!pop || !anchor || !pop.classList.contains("is-open")) return;
-
             if (window.innerWidth <= 600) {
                 const rect = anchor.getBoundingClientRect();
                 pop.style.top = `${Math.round(rect.bottom + 8)}px`;
@@ -261,7 +245,6 @@
             }
         }
 
-// Show or hide the custom timer duration popover
         function toggleTimerPopover(forceState) {
             const pop = document.getElementById("timer-popover");
             if (!pop) return;
@@ -275,17 +258,14 @@
             }
         }
 
-// Validate and apply a new timer duration, optionally starting it right away
         function applyTimerDuration(mins, secs = 0, autoStart = false) {
             const safeMins = Math.max(0, Math.min(180, Math.floor(Number(mins) || 0)));
             const safeSecs = Math.max(0, Math.min(59, Math.floor(Number(secs) || 0)));
             const totalSeconds = safeMins * 60 + safeSecs;
-
             if (totalSeconds <= 0) {
                 syncTimerInputs(0);
                 return;
             }
-
             clearInterval(timerInterval);
             timerInterval = null;
             timerSeconds = totalSeconds;
@@ -296,14 +276,12 @@
             if (autoStart) toggleTimer();
         }
 
-        // Apply the custom input duration without starting the countdown
         function setCustomTimerOnly() {
             const minInput = document.getElementById("timer-minutes-input");
             const secInput = document.getElementById("timer-seconds-input");
             applyTimerDuration(minInput ? minInput.value : 0, secInput ? secInput.value : 0, false);
         }
 
-        // Handle custom timer form submission by applying the duration and starting
         function submitCustomTimer(event) {
             event.preventDefault();
             const minInput = document.getElementById("timer-minutes-input");
@@ -311,7 +289,6 @@
             applyTimerDuration(minInput ? minInput.value : 0, secInput ? secInput.value : 0, true);
         }
 
-        // Start or pause the kitchen countdown timer
         function toggleTimer() {
             if (timerInterval) {
                 clearInterval(timerInterval);
@@ -319,12 +296,10 @@
                 setTimerRunningUI(false);
                 return;
             }
-
             if (timerSeconds <= 0) {
                 timerSeconds = DEFAULT_TIMER_SECONDS;
                 updateTimerUI();
             }
-
             setTimerRunningUI(true);
             timerInterval = setInterval(() => {
                 if (timerSeconds > 0) {
@@ -339,7 +314,6 @@
             }, 1000);
         }
 
-        // Stop the timer and reset it back to the default duration
         function resetTimer() {
             clearInterval(timerInterval);
             timerInterval = null;
@@ -348,34 +322,28 @@
             setTimerRunningUI(false);
         }
 
-        // Close timer popover on outside click or Escape
         document.addEventListener("click", (event) => {
             const wrapper = document.getElementById("nav-timer");
             const pop = document.getElementById("timer-popover");
             if (!wrapper || !pop || !pop.classList.contains("is-open")) return;
-            if (!wrapper.contains(event.target)) {
-                toggleTimerPopover(false);
-            }
+            if (!wrapper.contains(event.target)) toggleTimerPopover(false);
         });
 
         document.addEventListener("keydown", (event) => {
             if (event.key === "Escape") {
                 toggleTimerPopover(false);
                 const drawer = document.getElementById("shopping-drawer");
-                if (drawer && drawer.classList.contains("is-open")) {
-                    closeShoppingDrawer();
-                }
+                if (drawer && drawer.classList.contains("is-open")) closeShoppingDrawer();
             }
         });
 
         window.addEventListener("resize", positionTimerPopover);
 
-        // Shared localStorage key and runtime state for the shopping drawer
         const SHARED_STORAGE_KEY = "checkedShoppingItemsGrouped_v3";
         let drawerLastFocused = null;
         let drawerRowsCache = [];
+        let drawerNoticeTimer = null;
 
-        // Load the set of checked item keys from localStorage
         function loadSharedCheckedSet() {
             try {
                 const raw = JSON.parse(localStorage.getItem(SHARED_STORAGE_KEY) || "[]");
@@ -385,24 +353,19 @@
             }
         }
 
-        // Persist checked item keys to localStorage and notify other components
         function saveSharedCheckedSet(set) {
             const list = Array.from(set);
             try {
                 localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(list));
                 window.dispatchEvent(new CustomEvent("cuziny:shopping-state-updated", { detail: JSON.stringify(list) }));
-            } catch {
-                // ignore storage quota errors
-            }
+            } catch {}
         }
 
-        // Round and format numeric amounts without trailing .0 inside the drawer
         function formatDrawerAmount(val) {
             const rounded = Math.round(val * 100) / 100;
             return Number.isInteger(rounded) ? String(rounded) : String(rounded);
         }
 
-        // Open the shopping drawer, lock page scroll, focus close button, and refresh items
         function openShoppingDrawer() {
             const drawer = document.getElementById("shopping-drawer");
             const backdrop = document.getElementById("drawer-backdrop");
@@ -420,7 +383,6 @@
             refreshShoppingDrawer();
         }
 
-        // Close the shopping drawer, restore scroll, and return focus to the trigger
         function closeShoppingDrawer() {
             const drawer = document.getElementById("shopping-drawer");
             const backdrop = document.getElementById("drawer-backdrop");
@@ -430,9 +392,7 @@
             drawer.setAttribute("aria-hidden", "true");
             document.body.style.overflow = "";
             setTimeout(() => {
-                if (!drawer.classList.contains("is-open")) {
-                    backdrop.hidden = true;
-                }
+                if (!drawer.classList.contains("is-open")) backdrop.hidden = true;
             }, 240);
             const fallbackBtn = document.getElementById("shopping-drawer-btn");
             const target = drawerLastFocused && drawerLastFocused.focus ? drawerLastFocused : fallbackBtn;
@@ -440,7 +400,6 @@
             drawerLastFocused = null;
         }
 
-        // Render grouped shopping list items and remaining amounts from the cached list
         function renderDrawerFromCache() {
             const body = document.getElementById("drawer-body");
             const clearBtn = document.getElementById("drawer-clear-btn");
@@ -473,9 +432,7 @@
             const groupMap = new Map();
             drawerRowsCache.forEach((row) => {
                 const gKey = `${row.scope}::${row.groupTitle}`;
-                if (!groupMap.has(gKey)) {
-                    groupMap.set(gKey, { title: row.groupTitle, rows: [] });
-                }
+                if (!groupMap.has(gKey)) groupMap.set(gKey, { title: row.groupTitle, rows: [] });
                 groupMap.get(gKey).rows.push(row);
             });
 
@@ -483,7 +440,6 @@
                 const rowsHtml = group.rows.map((row) => {
                     const directChecked = savedSet.has(row.key);
                     const mergedHit = row.mergeKey && mergedCheckedKeys.has(row.mergeKey);
-
                     let checked = directChecked || (row.scope === "recipe" && mergedHit);
                     let remainingText = "";
 
@@ -522,15 +478,22 @@
             if (clearBtn) clearBtn.disabled = false;
         }
 
-        // Fetch the shopping list page HTML and extract item rows into the drawer cache
         async function refreshShoppingDrawer() {
             const body = document.getElementById("drawer-body");
             if (!body) return;
 
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+
             try {
                 const res = await fetch("{{ url_for('main.shopping_list') }}", {
-                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                    credentials: "same-origin",
+                    headers: { "X-Requested-With": "XMLHttpRequest" },
+                    signal: controller.signal
                 });
+                clearTimeout(timeoutId);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
                 const html = await res.text();
                 const doc = new DOMParser().parseFromString(html, "text/html");
                 const cards = Array.from(doc.querySelectorAll(".recipe-group-card"));
@@ -550,9 +513,7 @@
                         const mainText = (li.querySelector(".item-main-text")?.textContent || li.textContent || "")
                             .replace(/\s+/g, " ")
                             .trim();
-                        if (mainText) {
-                            rows.push({ scope, groupTitle, key, mergeKey, amount, unit, text: mainText });
-                        }
+                        if (mainText) rows.push({ scope, groupTitle, key, mergeKey, amount, unit, text: mainText });
                     });
                 });
 
@@ -562,16 +523,24 @@
                 const countEl = document.getElementById("drawer-count");
                 if (countEl) countEl.textContent = String(rows.length);
             } catch {
-                body.innerHTML = `<div class="notebook-empty">${escapeHtml(UI_TEXT.loadError)}</div>`;
+                clearTimeout(timeoutId);
+                body.innerHTML = `
+                    <div class="notebook-empty">
+                        ${escapeHtml(UI_TEXT.loadError)}
+                        <div style="margin-top:10px;">
+                            <button type="button" class="share-chip" onclick="refreshShoppingDrawer()">
+                                ${APP_LANG === "tr" ? "Tekrar dene" : "Retry"}
+                            </button>
+                        </div>
+                    </div>
+                `;
             }
         }
 
-        // Toggle a checkbox item and sync merged/recipe states in localStorage
         function toggleDrawerItem(encodedKey, encodedScope, encodedMergeKey, isChecked) {
             const key = decodeURIComponent(encodedKey);
             const scope = decodeURIComponent(encodedScope);
             const mergeKey = decodeURIComponent(encodedMergeKey);
-
             const savedSet = loadSharedCheckedSet();
 
             if (isChecked) {
@@ -599,7 +568,6 @@
             renderDrawerFromCache();
         }
 
-        // Send a POST request to clear the server session list and reset local state
         async function clearShoppingDrawer() {
             const clearBtn = document.getElementById("drawer-clear-btn");
             if (clearBtn) clearBtn.disabled = true;
@@ -607,27 +575,24 @@
             try {
                 const res = await fetch("{{ url_for('main.clear_shopping_list') }}", {
                     method: "POST",
+                    credentials: "same-origin",
                     headers: {
                         "X-Requested-With": "XMLHttpRequest",
                         "Accept": "application/json"
                     }
                 });
                 if (!res.ok) throw new Error("clear failed");
-            } catch {
-                // Ağ hatasında bile yerel durumu sıfırlayalım
-            }
+            } catch {}
 
             drawerRowsCache = [];
             saveSharedCheckedSet(new Set());
             const body = document.getElementById("drawer-body");
-            if (body) {
-                body.innerHTML = `<div class="notebook-empty">${escapeHtml(UI_TEXT.cleared)}</div>`;
-            }
+            if (body) body.innerHTML = `<div class="notebook-empty">${escapeHtml(UI_TEXT.cleared)}</div>`;
             const countEl = document.getElementById("drawer-count");
             if (countEl) countEl.textContent = "0";
+            showDrawerNotice(UI_TEXT.cleared);
         }
 
-        // Collect visible drawer rows with their text and checked state for export/sharing
         function collectDrawerItems() {
             const body = document.getElementById("drawer-body");
             if (!body) return [];
@@ -638,7 +603,6 @@
             }).filter((item) => item.text);
         }
 
-        // Build a plain-text checklist string for clipboard copy and WhatsApp sharing
         function formatDrawerShareText() {
             const items = collectDrawerItems();
             const title = document.getElementById("drawer-title")?.textContent?.trim() || APP_SHOPPING_TITLE;
@@ -647,29 +611,26 @@
             return `${title}\n${lines.join("\n")}`;
         }
 
-        // Show a temporary feedback notice above the share bar
         function showDrawerNotice(message) {
             const bar = document.getElementById("drawer-share-bar");
-            if (!bar) return;
+            if (!bar || !bar.parentNode) return;
             let notice = document.getElementById("drawer-share-notice");
             if (!notice) {
                 notice = document.createElement("div");
                 notice.id = "drawer-share-notice";
                 notice.className = "drawer-share-notice";
-                bar.insertAdjacentElement("beforebegin", notice);
+                bar.parentNode.insertBefore(notice, bar);
             }
             notice.textContent = message;
-            clearTimeout(notice._timer);
-            notice._timer = setTimeout(() => notice.remove(), 2400);
+            clearTimeout(drawerNoticeTimer);
+            drawerNoticeTimer = setTimeout(() => {
+                notice.remove();
+            }, 2400);
         }
 
-        // Copy the formatted shopping list to the user's clipboard
         async function copyDrawerList() {
             const text = formatDrawerShareText();
-            if (!text) {
-                showDrawerNotice(UI_TEXT.nothingToCopy);
-                return;
-            }
+            if (!text) return showDrawerNotice(UI_TEXT.nothingToCopy);
             try {
                 await navigator.clipboard.writeText(text);
                 showDrawerNotice(UI_TEXT.copied);
@@ -678,26 +639,50 @@
             }
         }
 
-        // Open WhatsApp with the formatted shopping list pre-filled
         function shareDrawerWhatsApp() {
             const text = formatDrawerShareText();
-            if (!text) {
-                showDrawerNotice(UI_TEXT.nothingToShare);
-                return;
-            }
+            if (!text) return showDrawerNotice(UI_TEXT.nothingToShare);
             const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
             window.open(url, "_blank", "noopener,noreferrer");
         }
 
-        // Draw the shopping list onto an HTML5 canvas styled like a notebook and download as PNG
         function downloadDrawerPng() {
             const items = collectDrawerItems();
-            if (!items.length) {
-                showDrawerNotice(UI_TEXT.nothingForCard);
-                return;
-            }
-            // Canvas export logic continues in your existing script
+            if (!items.length) return showDrawerNotice(UI_TEXT.nothingForCard);
+
+            const canvas = document.createElement("canvas");
+            const width = 720;
+            const lineHeight = 36;
+            const height = Math.max(260, 150 + items.length * lineHeight);
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#fcfaf2";
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = "rgba(196, 98, 92, 0.25)";
+            ctx.fillRect(68, 0, 3, height);
+
+            ctx.fillStyle = "#16402b";
+            ctx.font = "bold 28px Georgia, serif";
+            ctx.fillText(`${APP_BRAND} — ${APP_SHOPPING_TITLE}`, 92, 64);
+
+            ctx.font = "19px system-ui, sans-serif";
+            items.forEach((item, idx) => {
+                const y = 122 + idx * lineHeight;
+                ctx.fillStyle = item.checked ? "#777b75" : "#252923";
+                ctx.fillText(`${item.checked ? "☑" : "☐"} ${item.text}`, 92, y);
+            });
+
+            const link = document.createElement("a");
+            link.download = "cuziny-shopping-list.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            showDrawerNotice(UI_TEXT.pngDownloaded);
         }
+
+        updateTimerUI();
     </script>
 </body>
 </html>
