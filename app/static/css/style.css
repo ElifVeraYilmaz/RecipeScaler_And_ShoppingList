@@ -2,11 +2,14 @@
    BASE & LAYOUT
    ======================================== */
 
+   html {
+    overflow-x: clip;
+}
 
 /* Base page typography, colors, and horizontal overflow control */
-   body {
+body {
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
     font-family: system-ui, -apple-system, sans-serif;
     margin: 0;
     background: #faf7ef;
@@ -16,7 +19,6 @@
 }
 
 /* Fixed decorative leaf background layer behind page content */
-
 body::before {
     content: "";
     position: fixed;
@@ -36,7 +38,7 @@ body::before {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 15px 32px;
+    padding: 15px max(20px, env(safe-area-inset-left)) 15px max(20px, env(safe-area-inset-right));
     background: rgba(252, 250, 244, 0.96);
     border-bottom: 1px solid #ece6d8;
     position: sticky;
@@ -45,10 +47,11 @@ body::before {
     backdrop-filter: blur(12px);
     gap: 14px;
     flex-wrap: wrap;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 /* Brand wordmark styling and responsive serif typography */
-
 .brand,
 .topbar a.brand {
     display: inline-flex;
@@ -63,11 +66,11 @@ body::before {
     letter-spacing: 0.06em;
     line-height: 1;
     margin-left: 0;
+    flex-shrink: 0;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 /* Decorative leaf icon positioned beside the brand name */
-
 .brand-leaf {
     height: 1.65em;
     width: auto;
@@ -78,7 +81,6 @@ body::before {
     margin-right: -2px;
     pointer-events: none;
 }
-
 
 .brand:hover,
 .topbar a.brand:hover {
@@ -99,18 +101,20 @@ body::before {
 }
 
 /* Right-side navigation controls (timer, drawer trigger, language switch) */
-
 .nav-right {
     display: flex;
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .nav-divider {
     width: 1px;
     height: 22px;
     background: #dcd6c7;
+    flex-shrink: 0;
 }
 
 .nav-timer,
@@ -127,10 +131,11 @@ body::before {
     color: #1c2e22;
     text-decoration: none;
     font-weight: 600;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 /* Timer control buttons and primary active state */
-
 .timer-btn {
     border: none;
     background: transparent;
@@ -139,6 +144,7 @@ body::before {
     padding: 4px 8px;
     border-radius: 999px;
     color: #1c2e22;
+    flex-shrink: 0;
 }
 
 .timer-btn.primary {
@@ -147,10 +153,10 @@ body::before {
 }
 
 /* Language switcher layout and active pill highlight */
-
 .lang-switch {
     display: flex;
     gap: 6px;
+    flex-shrink: 0;
 }
 
 .lang-pill.active {
@@ -163,7 +169,8 @@ body::before {
 .container {
     max-width: 1180px;
     margin: 36px auto;
-    padding: 0 24px;
+    padding: 0 max(24px, env(safe-area-inset-left)) 0 max(24px, env(safe-area-inset-right));
+    box-sizing: border-box;
 }
 
 /* Global heading and hero title typography */
@@ -192,7 +199,6 @@ h1,
 }
 
 /* Decorative leaf sprout anchored above the letter "i" in the hero title */
-
 .leaf-i {
     position: relative;
     display: inline-block;
@@ -212,6 +218,7 @@ h1,
 h2 {
     font-weight: 700;
 }
+
 /* Italic serif subtitle below the main hero heading */
 .hero-subtitle {
     font-family: "Playfair Display", Georgia, serif;
@@ -399,7 +406,29 @@ h2 {
     .grid-4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .navbar,
+    .topbar {
+        padding: 14px max(18px, env(safe-area-inset-left)) 14px max(18px, env(safe-area-inset-right));
+        gap: 10px;
+    }
+
+    .nav-right {
+        gap: 8px;
+    }
+
+    .nav-timer,
+    .nav-pill,
+    .lang-pill {
+        padding: 6px 12px;
+        font-size: 0.86rem;
+    }
+
+    .timer-popover {
+        width: min(300px, calc(100vw - 32px));
+    }
 }
+
 /* Recipe card surface, subtle glass effect, and hover elevation */
 .card {
     background: rgba(255, 255, 255, 0.94);
@@ -440,6 +469,7 @@ h2 {
 .small-meta {
     margin-bottom: 16px;
 }
+
 /* Flexible card action button groups and embedded forms */
 .actions {
     display: flex;
@@ -564,7 +594,7 @@ a:focus-visible {
 @media (max-width: 768px) {
     .navbar,
     .topbar {
-        padding: 14px 16px;
+        padding: 12px max(14px, env(safe-area-inset-left)) 12px max(14px, env(safe-area-inset-right));
         gap: 10px;
     }
 
@@ -575,7 +605,7 @@ a:focus-visible {
 
     .container {
         margin: 26px auto;
-        padding: 0 16px;
+        padding: 0 max(16px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-right));
     }
 
     .search-row {
@@ -607,6 +637,69 @@ a:focus-visible {
         text-align: center;
     }
 }
+
+/* Compact phone navbar, timer bubble, and popover alignment */
+@media (max-width: 600px) {
+    .navbar,
+    .topbar {
+        padding: 10px max(12px, env(safe-area-inset-left)) 10px max(12px, env(safe-area-inset-right));
+        gap: 8px;
+    }
+
+    .nav-right {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    .nav-divider {
+        display: none;
+    }
+
+    .nav-timer {
+        flex: 1 1 auto;
+        justify-content: space-between;
+        gap: 4px;
+        padding: 5px 8px;
+        min-width: 0;
+    }
+
+    .timer-time-btn {
+        font-size: 0.82rem;
+        padding: 2px 3px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .timer-btn {
+        padding: 4px 6px;
+        font-size: 0.8rem;
+    }
+
+    .nav-pill {
+        padding: 5px 10px;
+        font-size: 0.8rem;
+        gap: 5px;
+        flex-shrink: 0;
+    }
+
+    .lang-switch {
+        gap: 4px;
+    }
+
+    .lang-pill {
+        padding: 5px 9px;
+        font-size: 0.78rem;
+    }
+
+    .timer-popover {
+        position: fixed;
+        left: max(12px, env(safe-area-inset-left));
+        right: max(12px, env(safe-area-inset-right));
+        width: auto;
+        max-width: none;
+    }
+}
+
 /* Disables animations and transitions for reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -623,8 +716,7 @@ a:focus-visible {
    RECIPE DETAIL PAGE
    ======================================== */
 
-   /* Spacing and card-like list styling for the recipe detail page */
-
+/* Spacing and card-like list styling for the recipe detail page */
 .container > .muted {
     font-size: 16px;
     margin: 12px 0 24px;
@@ -672,6 +764,7 @@ a:focus-visible {
 .container > form:not(.search-row) {
     margin-top: 24px;
 }
+
 /* Compact mobile adjustments for the recipe detail page */
 @media (max-width: 600px) {
     .container > ul,
@@ -691,7 +784,7 @@ a:focus-visible {
 /* ========================================
    TIMER ACTIVE, FEEDBACK & POPOVER
    ======================================== */
-   
+
 /* Kitchen timer active glow state, pulse animation, and button feedback */
 .nav-timer {
     position: relative;
@@ -742,6 +835,7 @@ a:focus-visible {
 .timer-time-btn:hover {
     background: rgba(35, 100, 66, 0.1);
 }
+
 /* Custom timer dropdown popover, preset chips, and min/sec inputs */
 .timer-popover {
     display: none;
@@ -749,12 +843,14 @@ a:focus-visible {
     top: calc(100% + 10px);
     right: 0;
     width: 280px;
+    max-width: calc(100vw - 24px);
     padding: 14px;
     background: #fcfaf4;
     border: 1px solid #e3dccb;
     border-radius: 16px;
     box-shadow: 0 12px 28px rgba(28, 46, 34, 0.14);
     z-index: 200;
+    box-sizing: border-box;
 }
 
 .timer-popover.is-open {
@@ -814,6 +910,7 @@ a:focus-visible {
     background: #fff;
     font-size: 0.9rem;
     color: #1c2e22;
+    box-sizing: border-box;
 }
 
 .timer-colon {
@@ -851,14 +948,15 @@ a:focus-visible {
 .drawer-backdrop.is-open {
     opacity: 1;
 }
+
 /* Slide-over shopping list drawer panel and open transition */
 .shopping-drawer {
     position: fixed;
     top: 0;
     right: 0;
-    height: 100vh;
+    height: 100dvh;
     width: min(420px, 94vw);
-    padding: 18px;
+    padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     box-sizing: border-box;
     transform: translateX(104%);
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -870,6 +968,7 @@ a:focus-visible {
     transform: translateX(0);
     pointer-events: auto;
 }
+
 /* Lined notebook paper aesthetic with vertical margin line */
 .notebook-sheet {
     height: 100%;
@@ -883,6 +982,7 @@ a:focus-visible {
     box-shadow: -12px 18px 40px rgba(24, 38, 29, 0.16);
     overflow: hidden;
 }
+
 /* Drawer header bar, title, subtitle, and close button */
 .notebook-header {
     display: flex;
@@ -915,7 +1015,9 @@ a:focus-visible {
     border-radius: 999px;
     cursor: pointer;
     font-size: 1rem;
+    flex-shrink: 0;
 }
+
 /* Scrollable notebook body, grouped items, and checkbox rows */
 .notebook-lines {
     flex: 1;
@@ -978,6 +1080,7 @@ a:focus-visible {
     color: #6b766d;
     font-style: italic;
 }
+
 /* Toast-style confirmation banner for copy/share actions */
 .drawer-share-notice {
     margin: 0 18px 6px 52px;
@@ -988,6 +1091,7 @@ a:focus-visible {
     font-size: 0.82rem;
     font-weight: 600;
 }
+
 /* Action bar with copy, PNG export, and WhatsApp share chips */
 .notebook-share-bar {
     display: flex;
@@ -1022,6 +1126,7 @@ a:focus-visible {
 .share-chip.primary:hover {
     background: #1b4f34;
 }
+
 /* Drawer footer with clear list button and full-page link */
 .notebook-footer {
     display: flex;
