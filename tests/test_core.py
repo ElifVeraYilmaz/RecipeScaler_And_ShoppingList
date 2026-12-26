@@ -1,16 +1,21 @@
+# Test framework import
 import pytest
 
+# Domain exceptions and core models under test
 from app.exceptions import IncompatibleUnitError, InvalidServingsError, RecipeNotFoundError
 from app.models import Ingredient, Recipe
+# Service-layer search and shopping list builders
 from app.services import (
     build_shopping_list,
     build_shopping_list_grouped,
     find_recipe_by_id,
     search_recipes_by_ingredient,
 )
+# Unit formatting and kitchen-hint helpers
 from app.unit_converter import format_amount, format_kitchen_hint
 
 
+# Verify ingredient multiplication scaling and case-insensitive merging
 def test_ingredient_scaling_and_merging():
     flour = Ingredient("Un", 300, "g")
     scaled = flour * 2
@@ -22,11 +27,13 @@ def test_ingredient_scaling_and_merging():
     assert merged.unit == "g"
 
 
+# Verify metric rollover from g/ml to kg/l at threshold values
 def test_format_amount_metric_rollover():
     assert format_amount(1500, "g") == (1.5, "kg")
     assert format_amount(1000, "ml") == (1.0, "l")
 
 
+# Verify ingredient search and merged Turkish shopping-list output with kitchen hints
 def test_search_and_shopping_list():
     recipes = [
         Recipe(
@@ -62,6 +69,7 @@ def test_search_and_shopping_list():
     ]
 
 
+# Verify recipe-grouped shopping list preserves recipe order and per-group items
 def test_shopping_list_grouped_by_recipe():
     recipes = [
         Recipe(
@@ -88,11 +96,13 @@ def test_shopping_list_grouped_by_recipe():
     assert grouped[0]["items"][0]["name"] == "Un"
 
 
+# Verify adding incompatible unit categories raises IncompatibleUnitError
 def test_incompatible_unit_raises():
     with pytest.raises(IncompatibleUnitError):
         _ = Ingredient("Süt", 200, "ml") + Ingredient("Süt", 100, "g")
 
 
+# Verify invalid serving counts and missing recipe IDs raise domain errors
 def test_invalid_servings_and_missing_recipe():
     recipe = Recipe(id="r1", name="Krep", name_en="Crepes", servings=4, ingredients=[])
     with pytest.raises(InvalidServingsError):
@@ -102,6 +112,7 @@ def test_invalid_servings_and_missing_recipe():
         find_recipe_by_id([recipe], "yok")
 
 
+# Verify cup + tablespoon kitchen hints and suppression for count units
 def test_kitchen_hint_cup_plus_tbsp():
     hint_tr = format_kitchen_hint("Un", 400.0, "g", lang="tr")
     assert hint_tr is not None
@@ -110,6 +121,8 @@ def test_kitchen_hint_cup_plus_tbsp():
 
     assert format_kitchen_hint("Yumurta", 1.5, "adet", lang="tr") is None
 
+
+# Verify bilingual alias consolidation in English shopping lists
 def test_shopping_list_en_consolidation():
     recipes = [
         Recipe(
@@ -142,6 +155,7 @@ def test_shopping_list_en_consolidation():
     ]
 
 
+# Verify shopping-list builder rejects non-positive serving overrides
 def test_build_shopping_list_invalid_servings():
     recipe = Recipe(
         id="r1",
