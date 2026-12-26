@@ -1,6 +1,9 @@
+# Flask routing, session, and response utilities
 from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
 
+# Domain exceptions for invalid servings or missing recipes
 from app.exceptions import InvalidServingsError, RecipeNotFoundError
+# Service-layer helpers for recipe loading, filtering, scaling, and localization
 from app.services import (
     build_shopping_list,
     build_shopping_list_grouped,
@@ -11,16 +14,20 @@ from app.services import (
     localize_unit,
     search_recipes_by_ingredient,
 )
+# Language normalization helper
 from app.translations import get_lang
 
+# Main application blueprint
 bp = Blueprint("main", __name__)
 
 
+# Read selected recipes from session so state stays lightweight
 def _get_selected_items() -> list:
     """Read selected recipes from session so state stays lightweight."""
     return list(session.get("selected_items", []))
 
 
+# Normalize comma-separated ingredient terms while preserving clean display text
 def _normalize_multi_query(raw_query: str) -> str:
     """Normalize comma-separated ingredient terms while preserving clean display text."""
     parts = [part.strip() for part in (raw_query or "").split(",") if part.strip()]
@@ -34,6 +41,7 @@ def _normalize_multi_query(raw_query: str) -> str:
     return ", ".join(unique_parts)
 
 
+# Home page: supports multi-ingredient search and category filtering
 @bp.route("/")
 def index():
     raw_query = request.args.get("q", "")
@@ -41,6 +49,7 @@ def index():
     selected_category = request.args.get("category", "all").strip().lower()
     recipes = load_recipes()
 
+    # Combine matches across multiple comma-separated ingredient terms without duplicates
     terms = [term.strip() for term in query.split(",") if term.strip()]
     if len(terms) > 1:
         matched = []
@@ -67,12 +76,14 @@ def index():
     )
 
 
+# Recipe detail page with serving scaling and localized ingredient labels
 @bp.route("/recipe/<recipe_id>")
 def recipe_detail(recipe_id: str):
     servings_raw = request.args.get("servings", type=int)
     recipes = load_recipes()
     lang = get_lang(session.get("lang"))
 
+    # Validate recipe existence and target serving count before scaling
     try:
         recipe = find_recipe_by_id(recipes, recipe_id)
         target_servings = servings_raw if servings_raw else recipe.servings
@@ -99,6 +110,7 @@ def recipe_detail(recipe_id: str):
     )
 
 
+# Append a scaled recipe entry to the session-backed shopping list
 @bp.route("/shopping-list/add", methods=["POST"])
 def add_to_shopping_list():
     recipe_id = request.form.get("recipe_id", "").strip()
@@ -111,6 +123,7 @@ def add_to_shopping_list():
     return redirect(request.referrer or url_for("main.index"))
 
 
+# Shopping list view with both consolidated and recipe-grouped breakdowns
 @bp.route("/shopping-list")
 def shopping_list():
     recipes = load_recipes()
@@ -132,6 +145,7 @@ def shopping_list():
     )
 
 
+# Clear all selected recipes; returns JSON for AJAX/drawer callers or redirects for forms
 @bp.route("/shopping-list/clear", methods=["POST"])
 def clear_shopping_list():
     session.pop("selected_items", None)
@@ -147,6 +161,7 @@ def clear_shopping_list():
     return redirect(request.referrer or url_for("main.shopping_list"))
 
 
+# JSON API endpoint to compute merged and grouped shopping lists from submitted items
 @bp.route("/api/shopping-list", methods=["POST"])
 def api_shopping_list():
     payload = request.get_json(silent=True) or {}
@@ -163,6 +178,7 @@ def api_shopping_list():
     return jsonify({"items": merged_items, "grouped_items": grouped_items})
 
 
+# Persist the chosen UI language in session and return to the referring page
 @bp.route("/lang/<lang>")
 def set_language(lang: str):
     session["lang"] = get_lang(lang)
