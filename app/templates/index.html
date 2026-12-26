@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
+{# Hero section with localized title, subtitle, multi-ingredient search form, and category filters #}
 <div class="hero-section">
     <h1 class="hero-title" data-lang="{{ lang }}">
         {% if lang == 'tr' %}
@@ -15,6 +16,7 @@
     {% set active_cat = selected_category or 'all' %}
     {% set current_q = query or '' %}
 
+    {# Multi-ingredient search form that syncs chip tags into the hidden "q" parameter #}
     <form
         class="search-row"
         id="multi-search-form"
@@ -41,6 +43,7 @@
         {% endif %}
     </form>
 
+    {# Dynamic container for active ingredient filter chips #}
     <div class="ingredient-chips-bar" id="ingredient-chips-bar" aria-live="polite"></div>
 
     {% set categories = [
@@ -51,6 +54,7 @@
         ('pasta', 'Pasta' if lang == 'en' else 'Makarna', '🍝'),
         ('healthy', 'Healthy' if lang == 'en' else 'Sağlıklı', '💚'),
     ] %}
+    {# Category filter pills preserving the current search query #}
     <div class="category-bar">
         {% for cat_key, cat_label, cat_icon in categories %}
             <a class="cat-pill {{ 'active' if active_cat == cat_key else '' }}"
@@ -62,6 +66,7 @@
     </div>
 </div>
 
+{# 4-column recipe card grid with detail links and quick add-to-list forms #}
 <div class="grid-4">
     {% for recipe in recipes %}
         <div class="card">
@@ -83,6 +88,7 @@
 </div>
 
 <script>
+    // Client-side ingredient chip manager for multi-ingredient search
     (function () {
         const form = document.getElementById("multi-search-form");
         const input = document.getElementById("ingredient-input");
@@ -100,10 +106,12 @@
             .map((s) => s.trim())
             .filter(Boolean);
 
+        // Keep the hidden form input synchronized with active ingredient chips
         function syncHidden() {
             hiddenQ.value = ingredients.join(", ");
         }
 
+        // Render removable chip elements inside the chips bar
         function renderChips() {
             chipsBar.innerHTML = "";
             ingredients.forEach((item, idx) => {
@@ -131,6 +139,7 @@
             chipsBar.style.display = ingredients.length ? "flex" : "none";
         }
 
+        // Parse comma-separated input and append unique, case-insensitive ingredients
         function addFromInput(rawValue) {
             const parts = String(rawValue || "")
                 .split(",")
@@ -152,6 +161,7 @@
             return true;
         }
 
+        // Add ingredient when clicking the "+ Add" button
         if (addBtn) {
             addBtn.addEventListener("click", () => {
                 addFromInput(input.value);
@@ -159,6 +169,7 @@
             });
         }
 
+        // Support Enter/comma to add chips and Backspace on empty input to remove the last chip
         input.addEventListener("keydown", (e) => {
             if (e.key === "Enter" || e.key === ",") {
                 e.preventDefault();
@@ -170,6 +181,7 @@
             }
         });
 
+        // Flush any typed text into the hidden query before submitting the search form
         form.addEventListener("submit", () => {
             addFromInput(input.value);
             syncHidden();
